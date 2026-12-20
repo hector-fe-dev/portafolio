@@ -1,0 +1,88 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '../styles/global.css';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <script is:inline>
+      (() => {
+        let saved = null;
+        try { saved = localStorage.getItem('theme'); } catch {}
+        const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = saved || (dark ? 'dark' : 'light');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header wrap">
+      <a class="name" href={base}>Hector del Reguero</a>
+      <nav aria-label="Main">
+        <a href={`${base}#work`}>Work</a>
+        <a href={`${base}#experience`}>Experience</a>
+        <a href={`${base}#contact`}>Contact</a>
+      </nav>
+      <button class="theme" type="button" data-theme-toggle aria-label="Dark theme" aria-pressed="false">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 2a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+      </button>
+    </header>
+    <main id="main"><slot /></main>
+    <div class="plan-grid" aria-hidden="true">
+      <div class="wrap grid">{Array.from({ length: 12 }, (_, i) => <i style={`--i:${i}`} />)}</div>
+    </div>
+    <script>
+      const root = document.documentElement;
+      const themeButton = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
+      const syncTheme = () => themeButton.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+      themeButton.addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+        syncTheme();
+      });
+      syncTheme();
+
+      const planButton = document.querySelector<HTMLButtonElement>('[data-plans-toggle]');
+      const parts = [...document.querySelectorAll<HTMLElement>('[data-part]')];
+      const measure = () => parts.forEach((el) => {
+        el.dataset.size = `${Math.round(el.offsetWidth)} × ${Math.round(el.offsetHeight)}`;
+      });
+      const setPlans = (on: boolean) => {
+        if (!planButton) return;
+        if (on) measure();
+        root.dataset.plans = on ? 'on' : 'off';
+        planButton.setAttribute('aria-pressed', String(on));
+      };
+      planButton?.addEventListener('click', () => setPlans(root.dataset.plans !== 'on'));
+      addEventListener('keydown', (e) => { if (e.key === 'Escape') setPlans(false); });
+      addEventListener('resize', () => { if (root.dataset.plans === 'on') measure(); });
+    </script>
+  </body>
+</html>
+<style>
+  .site-header { display: flex; align-items: center; gap: var(--space-3); min-height: 4.5rem; }
+  .name { margin-right: auto; font-weight: 720; font-stretch: 112%; text-decoration: none; }
+  nav { display: flex; gap: clamp(0.9rem, 2.5vw, 2rem); }
+  nav a { padding-block: 0.65rem; text-decoration: none; }
+  nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
+  .theme { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; }
+  @media (max-width: 40rem) {
+    .site-header { flex-wrap: wrap; gap: 0 var(--space-2); padding-top: 0.5rem; }
+    nav { order: 3; width: 100%; justify-content: space-between; }
+  }
+</style>

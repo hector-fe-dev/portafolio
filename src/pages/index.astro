@@ -1,0 +1,118 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+
+const jobs = [
+  { years: '2025 to now', role: 'Technical Lead, Odoo ERP', place: 'Gray Matter Logic', text: 'Lead ERP implementations for manufacturing, farming and retail clients, from requirements to custom modules in Python, XML and JavaScript.' },
+  { years: '2022 to 2025', role: 'IT Support Specialist', place: 'Tata Consultancy Services', text: 'Remote technical support for New York Life employees across the United States.' },
+  { years: '2021 to 2022', role: 'System Manager and Web Design', place: 'Humanos Plus', text: 'Designed and ran responsive websites and a platform for selling online courses, including payments and CRM.' },
+  { years: '2020 to 2022', role: 'Computer Science Teacher', place: 'Tecnológico de Monterrey', text: 'Taught physics and programming to high school students, in person and online.' },
+  { years: '2018 to 2020', role: 'Business Intelligence Specialist', place: 'Deintech', text: 'Built Power BI dashboards for KPI tracking and financial reporting.' },
+];
+const skills = [
+  ['Frontend', 'HTML, CSS, JavaScript, React, Tailwind, Bootstrap'],
+  ['Business systems', 'Odoo, Python, XML, CRM integration, Power BI'],
+  ['Tools', 'Docker, Azure, version control'],
+  ['Languages', 'Spanish (native), English (C2 certified)'],
+];
+---
+<Base title="Hector del Reguero, frontend developer" description="Portfolio of Hector del Reguero, a technical lead and frontend developer in Querétaro, Mexico.">
+  <section class="hero on-yellow">
+    <div class="wrap inner">
+      <h1 data-part="h1">I build websites from the ground up.</h1>
+      <div class="grid">
+        <p class="intro" data-part="p">I’m Hector, a technical lead and frontend developer in Querétaro, Mexico. I trained as a mechatronics engineer, so I like to know how things hold together.</p>
+        <div class="actions" data-part="div">
+          <a class="button button--solid" href="#work">See the work</a>
+          <button class="button" type="button" data-plans-toggle aria-pressed="false">
+            <span class="off">Show the plans</span><span class="on">Hide the plans</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="work">
+    <div class="lead">
+      <h2 data-part="h2">Four sites, four different jobs</h2>
+      <p>Each one starts as a plan and becomes a working site as I build it.</p>
+    </div>
+    <div class="grid cards">{projects.map((project) => <ProjectCard project={project} />)}</div>
+  </section>
+
+  <section class="section experience" id="experience">
+    <div class="wrap">
+      <h2 data-part="h2">Experience</h2>
+      <ol data-part="ol">
+        {jobs.map((job) => (
+          <li class="grid">
+            <p class="years">{job.years}</p>
+            <div class="role"><h3>{job.role}</h3><p>{job.place}</p></div>
+            <p class="what">{job.text}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="degree">Engineer’s degree in mechatronics, robotics and automation, Tecnológico de Monterrey, 2013 to 2019.</p>
+    </div>
+  </section>
+
+  <section class="section wrap grid">
+    <h2 class="skills-title" data-part="h2">What I work with</h2>
+    <dl class="skills" data-part="dl">{skills.map(([name, list]) => <div><dt>{name}</dt><dd>{list}</dd></div>)}</dl>
+  </section>
+
+  <section class="contact on-yellow" id="contact">
+    <div class="wrap">
+      <h2 data-part="h2">Have something to build?</h2>
+      <div class="actions" data-part="div">
+        <a class="button button--solid" href="https://www.linkedin.com/in/hectordelreguero/">Message me on LinkedIn</a>
+        <a class="button" href="https://github.com/hector-fe-dev">See my GitHub</a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .on-yellow { background: var(--yellow); color: var(--ink-fixed); }
+  .inner { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-5); min-height: min(calc(100svh - 4.5rem), 54rem); padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2rem, 4vw, 3.5rem); }
+  h1 { max-width: 12ch; font-size: var(--text-hero); font-stretch: 125%; font-weight: 800; line-height: 0.94; letter-spacing: -0.04em; }
+  .intro { grid-column: 1 / span 6; font-size: var(--text-lg); line-height: 1.45; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .hero .actions { grid-column: 8 / -1; align-self: end; justify-content: flex-end; }
+  [data-plans-toggle] { min-width: 11rem; }
+  .on, [aria-pressed='true'] .off { display: none; }
+  [aria-pressed='true'] .on { display: inline; }
+
+  .lead { display: grid; gap: var(--space-2); margin-bottom: var(--space-5); }
+  .lead p { color: var(--ink-soft); font-size: var(--text-lg); }
+  .cards { row-gap: var(--space-5); }
+  .cards > :global(:nth-child(1)), .cards > :global(:nth-child(4)) { grid-column: span 7; }
+  .cards > :global(:nth-child(2)), .cards > :global(:nth-child(3)) { grid-column: span 5; }
+  .cards > :global(:nth-child(even)) { align-self: end; }
+
+  .experience { background: var(--surface); }
+  ol { margin-top: var(--space-5); border-top: 2px solid var(--ink); }
+  li { row-gap: 0.5rem; padding-block: var(--space-3); border-bottom: 1px solid var(--rule); }
+  .years { grid-column: span 2; color: var(--ink-soft); }
+  .role { grid-column: span 5; }
+  .role h3 { font-size: var(--text-lg); line-height: 1.2; letter-spacing: -0.01em; }
+  .what { grid-column: span 5; }
+  .degree { margin-top: var(--space-3); max-width: 60ch; }
+
+  .skills-title { grid-column: span 5; }
+  .skills { grid-column: 6 / -1; display: grid; gap: var(--space-3); }
+  dt { font-weight: 720; }
+  dd { font-size: var(--text-lg); line-height: 1.4; }
+
+  .contact { padding-block: var(--space-6); }
+  .contact h2 { margin-bottom: var(--space-4); font-size: clamp(2.25rem, 1rem + 5.5vw, 6rem); max-width: 14ch; }
+
+  @media (max-width: 56rem) {
+    .inner { min-height: 0; gap: var(--space-4); }
+    .intro, .hero .actions, .years, .role, .what, .skills-title, .skills, .cards > :global(*:nth-child(n)) { grid-column: 1 / -1; }
+    .hero .actions { justify-content: flex-start; margin-top: var(--space-3); }
+    .skills { margin-top: var(--space-4); }
+  }
+</style>

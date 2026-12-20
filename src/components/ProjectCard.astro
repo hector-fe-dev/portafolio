@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import PlanArt from './PlanArt.astro';
+interface Props { project: CollectionEntry<'projects'> }
+const { project } = Astro.props;
+const { title, kind, summary, plan, status } = project.data;
+const label = { planned: 'Planned', building: 'In progress', live: 'Live' }[status];
+---
+<article class="card" data-part="article">
+  <div class="sheet"><PlanArt plan={plan} /></div>
+  <div class="text">
+    <h3><a href={`${import.meta.env.BASE_URL}work/${project.id}/`}>{title}</a></h3>
+    <p class="meta">{kind}. <strong>{label}.</strong></p>
+    <p>{summary}</p>
+  </div>
+</article>
+<style>
+  .card { position: relative; }
+  .sheet { --art-bg: var(--surface); padding: clamp(1rem, 3vw, 2.5rem); background: var(--surface); transition: background 0.3s var(--ease), color 0.3s var(--ease); }
+  .text { padding-top: var(--space-2); max-width: 34rem; }
+  h3 { font-size: var(--text-xl); }
+  h3 a { text-decoration: none; }
+  h3 a::before { content: ''; position: absolute; inset: 0; z-index: 1; }
+  h3 a:focus-visible { outline: none; }
+  .card:focus-within { outline: 3px solid var(--plan); outline-offset: 6px; }
+  .meta { margin-block: 0.35rem 0.5rem; color: var(--ink-soft); }
+  .card:hover h3 a { text-decoration: underline; text-decoration-thickness: 3px; }
+  .card:hover .sheet { background: var(--ink); color: var(--paper); --art-bg: var(--ink); }
+</style>

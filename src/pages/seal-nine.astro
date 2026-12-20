@@ -1,0 +1,233 @@
+---
+import '@fontsource-variable/geist';
+import { parts, senses } from '../seal-nine/senses';
+const base = import.meta.env.BASE_URL;
+const statement = 'Seal Nine notices what you can’t. Infrared, radio, tags and six more senses, read on a crisp display and controlled with one thumb.';
+const specs = [
+  ['Display', '1.5-inch monochrome, 160 × 80 pixels'],
+  ['Senses', 'Infrared, tags, radio, Bluetooth, sound, light, heat, level and compass'],
+  ['Controls', 'Five-way pad and a back button'],
+  ['Case', 'Anodized aluminium front, glass-filled back shell'],
+  ['Size', '100 × 40 × 26 mm'],
+  ['Connection', 'USB-C, 14 expansion pins'],
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Seal Nine: nine senses, one pocket</title>
+    <meta name="description" content="Seal Nine is a fictional pocket tool with nine senses, modelled and animated in code by Hector del Reguero." />
+    <meta name="theme-color" content="#05070b" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  </head>
+  <body>
+    <div class="glow" aria-hidden="true"></div>
+    <canvas aria-hidden="true"></canvas>
+    <ul class="labels" aria-hidden="true">{parts.map((p) => <li data-part-label={p.id}><span>{p.name}</span></li>)}</ul>
+
+    <header>
+      <a class="brand" href="#top">Seal Nine</a>
+      <nav aria-label="Sections"><a href="#display">Display</a><a href="#senses">Senses</a><a href="#inside">Inside</a><a href="#finishes">Finishes</a><a href="#specs">Specs</a></nav>
+      <a class="pill" href={`${base}work/seal-nine/`}>About this project</a>
+    </header>
+
+    <main id="top">
+      <section class="hero" data-stop="hero">
+        <p class="eyebrow">Seal Nine</p>
+        <h1><span>Nine senses.</span> <span>One pocket.</span></h1>
+        <p class="sub">A pocket tool that reads the invisible world around you.</p>
+      </section>
+
+      <section class="statement" data-stop="statement">
+        <p>{statement.split(' ').map((w) => <span>{w} </span>)}</p>
+      </section>
+
+      <section class="display" id="display">
+        <div class="pin" data-from="approach" data-to="approach">
+          <h2>A display you read<br />at a glance.</h2>
+          <p>160 by 80 pixels, lit in cool white against true black.</p>
+        </div>
+        <div class="marker" data-stop="approach"></div>
+        <div class="marker long" data-stop="dive"></div>
+      </section>
+
+      <section class="senses" id="senses">
+        <div class="pin" data-from="infrared" data-to="compass" data-near="0.35">
+          <div class="panel">
+            <h2>Nine senses.<br />One dial away.</h2>
+            <ol class="sense-list">{senses.map((s, i) => <li><a href={`#${s.id}`} aria-current={i === 0 ? 'step' : undefined}>{s.name}</a></li>)}</ol>
+          </div>
+          <div class="detail" aria-live="polite">
+            <p class="detail-name" data-sense-name>{senses[0].name}</p>
+            <p class="sense-text" data-sense-text>{senses[0].text}</p>
+          </div>
+        </div>
+        {senses.map((s) => <div class="marker" id={s.id} data-stop={s.id}></div>)}
+      </section>
+
+      <section class="all" id="all">
+        <div class="pin" data-from="all" data-to="all">
+          <h2>Nine senses.<br />All at once.</h2>
+          <div class="tiles">{senses.map((s) => <figure><div class="screen" data-tile></div><figcaption>{s.name}</figcaption></figure>)}</div>
+        </div>
+        <div class="marker long" data-stop="all"></div>
+      </section>
+
+      <section class="inside" id="inside">
+        <div class="pin" data-from="inside" data-to="inside"><h2>Built in layers.</h2><p>Two shells, a display, the control pad, one board and a battery. Each part has one job.</p></div>
+        <div class="marker tall" data-stop="inside"></div>
+      </section>
+
+      <section class="finishes" id="finishes">
+        <div class="pin" data-from="finishes" data-to="finishes">
+          <h2>Three finishes.</h2>
+          <p>Silver, midnight navy and graphite. Each with a satin back shell and a glass control pad.</p>
+        </div>
+        <div class="marker long" data-stop="finishes"></div>
+      </section>
+
+      <section class="specs" id="specs" data-stop="specs">
+        <h2 data-rise>Specifications</h2>
+        <dl>{specs.map(([k, v], i) => <div data-rise style={`--i:${i}`}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <p class="fine" data-rise>Concept specifications for a fictional product.</p>
+      </section>
+
+      <section class="end" data-stop="end">
+        <h2 data-rise>Seal Nine.</h2>
+        <p class="sub" data-rise style="--i:1">Designed and built in code as a portfolio piece.</p>
+        <a data-rise style="--i:2" class="cta" href={`${base}work/seal-nine/`}>About this project</a>
+      </section>
+    </main>
+    <footer>
+      <p>Seal Nine is a fictional product and its readings are sample data. The case follows the shape of the Flipper Zero. This is an unofficial portfolio piece, not connected to Flipper Devices.</p>
+      <a href={base}>Hector del Reguero</a>
+    </footer>
+    <script>
+      import { startStage } from '../seal-nine/stage';
+      startStage();
+    </script>
+  </body>
+</html>
+<style is:global>
+  :root { --black: #05070b; --navy: #0a1322; --ink: #f2f4f7; --grey: #8b95a7; --line: #1f2a3b; --blue: #4d8dff; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; background: var(--black); }
+  body { margin: 0; background: var(--black); color: var(--ink); font: 400 1.0625rem/1.5 'Geist Variable', system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  h1, h2, p, ol, dl, dd { margin: 0; padding: 0; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 4px; }
+  .glow { position: fixed; inset: 0; background: radial-gradient(55% 50% at var(--gx, 50%) 58%, #14264a 0%, #0a1426 40%, transparent 76%), radial-gradient(90% 45% at 50% -8%, #0d1830 0%, transparent 70%), linear-gradient(#05070b, #060a12 60%, #05070b); pointer-events: none; transition: background-position 0.6s; }
+  body > canvas { position: fixed; inset: 0; width: 100%; height: 100vh; pointer-events: none; opacity: 0; }
+  .labels { position: fixed; inset: 0; list-style: none; margin: 0; padding: 0; pointer-events: none; opacity: 0; z-index: 2; }
+  .labels li { position: absolute; top: 0; left: 0; }
+  .labels span { position: absolute; transform: translate(-50%, -50%); padding: 0.2rem 0.7rem; border: 1px solid #ffffff26; border-radius: 99px; background: #0b1220cc; color: var(--ink); font-size: 0.8125rem; letter-spacing: 0.01em; white-space: nowrap; backdrop-filter: blur(8px); }
+
+  header { position: fixed; z-index: 5; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 2rem; height: 3.25rem; padding-inline: clamp(1.25rem, 4vw, 3rem); font-size: 0.875rem; transition: background 0.3s, border-color 0.3s; border-bottom: 1px solid transparent; }
+  header.solid { background: #05070bcc; border-color: var(--line); backdrop-filter: saturate(1.4) blur(18px); }
+  .brand { font-weight: 600; text-decoration: none; margin-right: auto; }
+  header nav { display: flex; gap: 1.75rem; }
+  header nav a { color: var(--grey); text-decoration: none; padding-block: 0.75rem; transition: color 0.2s; }
+  header nav a:hover { color: var(--ink); }
+  .pill { padding: 0.35rem 0.9rem; border-radius: 99px; background: var(--ink); color: var(--black); font-weight: 500; text-decoration: none; }
+
+  main { position: relative; z-index: 1; }
+  section { position: relative; padding-inline: clamp(1.25rem, 6vw, 6rem); }
+  h2 { font-size: clamp(2.25rem, 1.2rem + 4vw, 4.5rem); font-weight: 600; line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; }
+  /* A quiet sheen on headlines: white into a pale steel blue. */
+  h2, h1 span:first-child { background: linear-gradient(175deg, #ffffff 35%, #a9bbdc 110%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .ready h1 span:nth-child(2), h1 span:nth-child(2) { background: linear-gradient(175deg, #a3adc0 20%, #5c76a6 120%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .pin { translate: 0 var(--lift, 0px); }
+  .ready [data-rise] { opacity: 0; transform: translateY(1.75rem); transition: opacity 0.9s ease calc(var(--i, 0) * 0.08s), transform 1.1s cubic-bezier(0.2, 0.7, 0.1, 1) calc(var(--i, 0) * 0.08s); }
+  .ready [data-rise].in { opacity: 1; transform: none; }
+  .sub { color: var(--grey); font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); }
+
+  .hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding-top: clamp(5.5rem, 13vh, 8rem); text-align: center; }
+  .eyebrow { color: var(--grey); font-size: 1.125rem; font-weight: 500; margin-bottom: 0.75rem; }
+  h1 { font-size: clamp(3rem, 1.4rem + 6.4vw, 7.25rem); font-weight: 600; line-height: 0.98; letter-spacing: -0.045em; }
+  h1 span { display: inline-block; }
+  .hero .sub { margin-top: 1.25rem; }
+  .ready h1 span, .ready .hero .sub, .ready .eyebrow { animation: rise 1.4s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+  .ready h1 span:nth-child(2) { animation-delay: 0.18s; }
+  .ready .hero .sub { animation-delay: 0.4s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(0.5em); filter: blur(8px); } }
+
+  .statement { min-height: 140vh; display: grid; place-items: center; }
+  .statement p { max-width: 22ch; font-size: clamp(2rem, 1rem + 3.6vw, 4rem); font-weight: 600; line-height: 1.12; letter-spacing: -0.03em; }
+  .statement span { transition: opacity 0.2s linear; }
+
+  .senses { padding: 0; }
+  .senses .pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; padding-inline: clamp(1.25rem, 6vw, 6rem); margin-bottom: -100svh; pointer-events: none; }
+  .senses .pin { justify-content: space-between; gap: 2rem; }
+  .panel { width: min(24rem, 30vw); pointer-events: auto; }
+  .panel h2 { font-size: clamp(2rem, 1rem + 2.4vw, 3.25rem); }
+  .detail { width: min(23rem, 27vw); }
+  .detail-name { color: var(--grey); font-size: 1rem; font-weight: 500; margin-bottom: 0.9rem; }
+  .swap { animation: swap 0.7s cubic-bezier(0.2, 0.7, 0.1, 1); }
+  @keyframes swap { from { opacity: 0; transform: translateY(0.6rem); } }
+  .sense-list { list-style: none; margin-block: 2.25rem 1.5rem; display: grid; }
+  .sense-list a { display: block; padding-block: 0.3rem; color: #4b5568; font-size: clamp(1.25rem, 1rem + 0.8vw, 1.75rem); font-weight: 500; letter-spacing: -0.02em; text-decoration: none; transition: color 0.35s; }
+  .sense-list a:hover { color: var(--grey); }
+  .sense-list a[aria-current] { color: var(--ink); }
+  .sense-text { color: var(--ink); font-size: clamp(1.25rem, 0.9rem + 0.8vw, 1.625rem); font-weight: 500; line-height: 1.35; letter-spacing: -0.015em; text-wrap: pretty; }
+  .marker { height: 75vh; }
+  .pin + .marker { margin-top: 12vh; }
+
+  .inside { padding: 0; }
+  .inside .pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 clamp(1.25rem, 6vw, 6rem) 14vh; margin-bottom: -100svh; pointer-events: none; }
+  .inside .pin p { margin-top: 1rem; max-width: 26ch; color: var(--grey); font-size: 1.125rem; }
+  .tall { height: 260vh; }
+  .long { height: 150vh; }
+
+  .display, .all, .finishes { padding: 0; }
+  .display .pin, .all .pin, .finishes .pin { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100svh; display: flex; flex-direction: column; padding: clamp(5rem, 12vh, 7rem) clamp(1.25rem, 6vw, 6rem) 0; pointer-events: none; }
+  .display .pin { align-items: center; text-align: center; }
+  .display .pin p, .finishes .pin p { margin-top: 1rem; color: var(--grey); font-size: 1.125rem; max-width: 34ch; }
+  .all .pin { align-items: center; text-align: center; }
+  .tiles { width: min(50rem, 100%); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.75rem, 2vw, 1.75rem); margin-top: clamp(1.5rem, 5vh, 3rem); }
+  .tiles figure { margin: 0; will-change: transform; }
+  .tiles .screen { padding: 7%; border-radius: 1rem; background: linear-gradient(160deg, #222c3d, #0c111a 55%, #141b28); box-shadow: inset 0 1px 0 #ffffff1f, 0 18px 40px -18px #000; }
+  .tiles canvas { display: block; width: 100%; aspect-ratio: 2; border-radius: 0.35rem; image-rendering: pixelated; }
+  .tiles figcaption { margin-top: 0.6rem; color: var(--grey); font-size: 0.875rem; }
+  .finishes .pin { justify-content: flex-end; padding-bottom: 14vh; }
+
+  .specs { padding-block: 22vh 16vh; background: linear-gradient(var(--black), var(--navy) 30%, var(--navy) 70%, var(--black)); }
+  .specs dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0 3rem; margin-top: 3rem; border-top: 1px solid var(--line); }
+  .specs div { padding-block: 1.5rem; border-bottom: 1px solid var(--line); }
+  dt { color: var(--grey); font-size: 0.875rem; margin-bottom: 0.35rem; }
+  dd { font-size: 1.25rem; letter-spacing: -0.01em; }
+  .fine { margin-top: 1.5rem; color: var(--grey); font-size: 0.875rem; }
+
+  .end { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding-top: 18vh; text-align: center; }
+  .end h2 { font-size: clamp(3rem, 1.4rem + 6vw, 7rem); }
+  .end .sub { margin-block: 1rem 2rem; }
+  .cta { display: inline-flex; align-items: center; min-height: 2.9rem; padding-inline: 1.5rem; border-radius: 99px; background: var(--blue); color: #fff; font-weight: 500; text-decoration: none; transition: background 0.2s; }
+  .cta:hover { background: #6aa0ff; }
+  footer { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 3rem; padding: 2rem clamp(1.25rem, 6vw, 6rem); border-top: 1px solid var(--line); color: var(--grey); font-size: 0.8125rem; }
+  footer p { max-width: 70ch; }
+
+  @media (max-width: 56.25rem) {
+    header nav { display: none; }
+    .senses .pin { flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 0; padding-bottom: 1.5rem; }
+    .detail { width: 100%; min-height: 7.5em; }
+    .detail-name { display: none; }
+    .sense-text { font-size: 1.125rem; color: var(--grey); }
+    .panel { width: 100%; }
+    .panel h2 { display: none; }
+    .inside .pin { justify-content: flex-start; padding-top: 5rem; text-align: center; }
+    .tiles { gap: 0.6rem; width: 100%; }
+    .tiles figcaption { font-size: 0.75rem; }
+    .tiles .screen { border-radius: 0.6rem; }
+    .finishes .pin { padding-bottom: 8vh; }
+    .inside .pin p { margin-inline: auto; max-width: 34ch; }
+    .sense-list { display: flex; flex-wrap: wrap; gap: 0.1rem 0.9rem; margin: 0 0 0.75rem; }
+    .sense-list a { font-size: 1.0625rem; }
+    .statement p { font-size: clamp(1.75rem, 1rem + 4vw, 2.5rem); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .ready h1 span, .ready .hero .sub, .ready .eyebrow, .swap { animation: none; }
+    .ready [data-rise] { opacity: 1; transform: none; transition: none; }
+  }
+</style>

@@ -1,0 +1,50 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PlanArt from '../../components/PlanArt.astro';
+
+export async function getStaticPaths() {
+  return (await getCollection('projects')).map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+const { project } = Astro.props;
+const { title, kind, summary, shows, plan, status, demo } = project.data;
+const { Content } = await render(project);
+---
+<Base title={`${title}, by Hector del Reguero`} description={summary}>
+  <article class="wrap page">
+    <h1>{title}</h1>
+    <p class="summary">{summary}</p>
+    <div class="sheet"><PlanArt plan={plan} /></div>
+    <div class="grid body">
+      <div class="copy">
+        {status === 'planned' && <p><strong>This site is planned and not built yet.</strong> This is what it will be.</p>}
+        {status === 'building' && <p><strong>This site is in progress.</strong> You can already try the working draft.</p>}
+        <Content />
+      </div>
+      <div class="facts">
+        <h2>{kind}</h2>
+        <ul>{shows.map((item) => <li>{item}</li>)}</ul>
+      </div>
+    </div>
+    <div class="links">
+      {demo && <a class="button button--solid" href={`${import.meta.env.BASE_URL}${demo}`}>Open {title}</a>}
+      <a class="button" href={`${import.meta.env.BASE_URL}#work`}>Back to all work</a>
+    </div>
+  </article>
+</Base>
+<style>
+  .links { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .links .button--solid { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .page { padding-block: var(--space-4) var(--space-6); }
+  h1 { font-size: clamp(2.5rem, 1rem + 6vw, 6.5rem); font-stretch: 125%; }
+  .summary { margin-block: var(--space-2) var(--space-4); max-width: 40ch; font-size: var(--text-lg); line-height: 1.4; }
+  .sheet { display: grid; place-items: center; padding: var(--space-3); background: var(--surface); }
+  .sheet :global(svg) { max-width: 52rem; }
+  .body { margin-block: var(--space-5); row-gap: var(--space-4); }
+  .copy { grid-column: span 7; display: grid; gap: var(--space-2); max-width: 62ch; }
+  .copy :global(p + p) { margin-top: var(--space-2); }
+  .facts { grid-column: 9 / -1; }
+  .facts h2 { margin-bottom: var(--space-2); font-size: var(--text-lg); letter-spacing: -0.01em; }
+  .facts li { padding-block: 0.5rem; border-top: 1px solid var(--rule); }
+  @media (max-width: 56rem) { .copy, .facts { grid-column: 1 / -1; } }
+</style>

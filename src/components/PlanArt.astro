@@ -1,0 +1,36 @@
+---
+interface Props { plan: 'product' | 'store' | 'restaurant' | 'night' }
+const { plan } = Astro.props;
+const towers = [[20,150,54],[82,96,44],[134,178,60],[202,66,50],[260,126,66],[334,40,48],[390,142,58],[456,92,46],[510,164,70]];
+---
+<svg class="art" viewBox="0 0 600 340" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+  {plan === 'product' && <g stroke-linejoin="round">
+    <path class="fill" d="M162 80L97 173L146 240L500 240L500 147L454 80z" />
+    <g class="on-fill"><path d="M200 93L142 172L168 209L486 209L486 159L439 93z" stroke-width="1.5" /><rect x="199" y="99" width="149" height="89" rx="9" />
+      <circle cx="258" cy="128" r="4" /><circle cx="273" cy="128" r="4" /><circle cx="288" cy="128" r="4" /><circle cx="258" cy="143" r="4" /><circle cx="273" cy="143" r="4" /><circle cx="288" cy="143" r="4" /><circle cx="258" cy="158" r="4" /><circle cx="273" cy="158" r="4" /><circle cx="288" cy="158" r="4" /><circle cx="401" cy="144" r="42" /><circle cx="401" cy="144" r="14" /><circle cx="459" cy="174" r="12" /></g>
+    <path d="M97 272h403M97 264v16M500 264v16" stroke-width="1.5" />
+  </g>}
+  {plan === 'store' && <g>
+    {[0, 1, 2].map((i) => <g transform={`translate(${60 + i * 168} 0)`}>
+      <path d="M0 44h144v206H0z" /><path class={i === 1 ? 'fill' : ''} d={['M42 122h60v106H42z', 'M34 162h76v66H34z', 'M50 108h44v120H50z'][i]} />
+      <path d={['M54 122V96h36v26M62 96V76h20v20', 'M28 140h88v22H28z', 'M56 108l6-44h20l6 44'][i]} /><path d="M0 272h88M0 290h52" />
+    </g>)}
+  </g>}
+  {plan === 'restaurant' && <g>
+    <circle class="fill" cx="300" cy="170" r="112" /><circle class="on-fill" cx="300" cy="170" r="78" />
+    <path class="on-fill" d="M256 190c10-52 78-62 92-22-18 40-62 48-92 22zM256 190l66-18" />
+    <path d="M128 60v60c0 16 10 24 20 24s20-8 20-24V60M148 60v220M452 280V60c24 18 32 60 24 110h-24" />
+  </g>}
+  {plan === 'night' && <g>
+    <path d="M30 250C130 20 420 0 570 210" stroke-dasharray="7 8" stroke-width="1.5" /><circle class="fill" cx="446" cy="88" r="34" stroke="none" />
+    {towers.map(([x, y, w], i) => <g><path class="tower" d={`M${x} ${y + 60}h${w}v${300 - y - 60}h-${w}z`} />
+      {[0, 1, 2].map((r) => y + 78 + r * 26 < 282 && <path class={(i + r) % 3 === 0 ? 'fill' : ''} d={`M${x + 10} ${y + 78 + r * 26}h${w / 2 - 14}v12h-${w / 2 - 14}z`} />)}</g>)}
+    <path d="M0 300h600" />
+  </g>}
+</svg>
+<style>
+  .art { width: 100%; height: auto; }
+  .fill { fill: var(--yellow); }
+  .on-fill { stroke: var(--ink-fixed); }
+  .tower { fill: var(--art-bg, var(--surface)); }
+</style>

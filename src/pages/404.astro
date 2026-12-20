@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found" description="This page does not exist.">
+  <section class="wrap section">
+    <h1>Nothing built here.</h1>
+    <p>The address may be wrong, or the page may have moved.</p>
+    <a class="button" href={import.meta.env.BASE_URL}>Go to the home page</a>
+  </section>
+</Base>
+<style>
+  h1 { font-size: var(--text-2xl); }
+  p { margin-block: var(--space-2) var(--space-4); }
+</style>
