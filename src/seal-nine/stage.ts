@@ -46,10 +46,25 @@ export function startStage() {
   const labelBox = document.querySelector<HTMLElement>('.labels')!, header = document.querySelector('header')!;
   const pins = $$('[data-from]').map((el) => ({ el, from: keys.indexOf(el.dataset.from!), to: keys.indexOf(el.dataset.to!), near: Number(el.dataset.near ?? 0.55) }));
   const labels = parts.map((p) => ({ id: p.id, el: document.querySelector<HTMLElement>(`[data-part-label="${p.id}"]`)! }));
-  let centers: number[] = [], vw = 0, vh = 0, wide = true;
+  let centers: number[] = [], vw = 0, vh = 0, wh = 0, wide = true;
+  const count = document.querySelector<HTMLElement>('[data-sense-count]')!, pills = items[0]?.closest('ol');
+
+  // Phone menu: a full-screen sheet of section links.
+  const menu = header.querySelector<HTMLButtonElement>('.menu')!;
+  const setMenu = (open: boolean) => {
+    header.classList.toggle('open', open); menu.setAttribute('aria-expanded', String(open));
+    menu.setAttribute('aria-label', open ? 'Close sections' : 'Sections');
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+  };
+  menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
+  header.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && header.classList.contains('open')) { setMenu(false); menu.focus(); } });
 
   function measure() {
-    vw = document.documentElement.clientWidth; vh = innerHeight; wide = vw > 900;
+    vw = document.documentElement.clientWidth; wh = innerHeight; wide = vw > 900;
+    // The canvas is sized to the large viewport, so it doesn't resize when a phone's address bar slides away.
+    vh = canvas.clientHeight || wh;
+    if (wide && header.classList.contains('open')) setMenu(false);
     centers = stops.map((s) => { const r = s.getBoundingClientRect(); return r.top + scrollY + r.height / 2; });
     if (model) {
       model.renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); model.renderer.setSize(vw, vh, false);
@@ -59,7 +74,7 @@ export function startStage() {
   addEventListener('resize', measure); document.fonts.ready.then(measure); measure();
 
   function position() {
-    const y = scrollY + vh / 2; let i = 0;
+    const y = scrollY + wh / 2; let i = 0;
     while (i < centers.length - 2 && y > centers[i + 1]) i++;
     return clamp(i + (y - centers[i]) / (centers[i + 1] - centers[i]), 0, stops.length - 1);
   }
@@ -109,7 +124,15 @@ export function startStage() {
         senseName.textContent = senses[s].name; senseText.textContent = senses[s].text;
         detail.classList.remove('swap'); void detail.offsetWidth; detail.classList.add('swap');
       }
-      if (s >= 0) { items.forEach((a, n) => (n === s ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'))); }
+      if (s >= 0) {
+        items.forEach((a, n) => (n === s ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')));
+        count.textContent = String(s + 1);
+        // On phones the senses are one swipeable row: keep the current one in view without moving the page.
+        if (!wide && pills) {
+          const a = items[s];
+          pills.scrollTo({ left: a.parentElement!.offsetLeft - (pills.clientWidth - a.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' });
+        }
+      }
     }
     press *= Math.exp(-6 * dt);
     for (const p of pins) {
@@ -128,7 +151,7 @@ export function startStage() {
         if (draw) tile.render({ mode: tile.n, time: t + tile.n * 0.7, roll: Math.sin(t * 0.7 + tile.n) * 0.4 });
       }
     }
-    header.classList.toggle('solid', scrollY > vh * 0.6);
+    header.classList.toggle('solid', scrollY > wh * 0.6);
 
     const lit = clamp((scrollY + vh * 0.8 - statement.offsetTop) / (statement.offsetHeight * 0.75), 0, 1) * words.length;
     words.forEach((w, n) => { w.style.opacity = calm ? '1' : String(0.18 + 0.82 * clamp(lit - n, 0, 1)); });
@@ -148,12 +171,13 @@ export function startStage() {
     if (model && shown > 0.01) {
       const { device, camera, renderer, scene, lineup } = model, aspect = vw / vh, tan = Math.tan(MathUtils.degToRad(camera.fov / 2));
       const lined = pose.line > 0.5; device.root.visible = !lined; lineup.forEach((d) => (d.root.visible = lined));
-      const x = wide ? pose.x : 0, y = wide ? pose.y : pose.open ? 0.1 : pose.x ? -0.2 : pose.y;
+      // On phones the device sits in the space above the senses text.
+      const x = wide ? pose.x : pose.open * 0.07, y = wide ? pose.y : pose.open ? 0.06 : pose.x ? -0.12 : pose.y;
       device.root.rotation.set(pose.pitch + offset.pitch, pose.yaw + offset.yaw - (1 - e) * 1.1, roll);
       device.pad.rotation.y = press * 0.12 * pressSide; device.pad.position.z = 1.24 - press * 0.04;
       device.setOpen(pose.open);
-      const fit = wide ? 0.42 * pose.size : Math.min(0.8 * Math.max(pose.size, 1), 0.86), closedH = Math.max(10.4 / (fit * aspect), 10.4 / (0.4 * pose.size));
-      const viewH = lerp(closedH, Math.max(11 / ((wide ? 0.5 : 0.84) * aspect), 16), pose.open);
+      const fit = wide ? 0.42 * pose.size : Math.min(0.86 * Math.max(pose.size, 1), 0.9), closedH = wide ? Math.max(10.4 / (fit * aspect), 10.4 / (0.4 * pose.size)) : 10.4 / (fit * aspect);
+      const viewH = lerp(closedH, wide ? Math.max(11 / (0.5 * aspect), 16) : Math.max(15.5 / aspect, 16), pose.open);
       // The dive: zoom on a log scale until the display covers the view (on phones, until it spans the width).
       const d = smoothstep(pose.dive, 0, 1), sc = device.screen;
       const fillH = wide ? Math.min(sc.h, sc.w / aspect) * 0.96 : Math.max(sc.h, sc.w / aspect) * 1.06;
@@ -165,13 +189,13 @@ export function startStage() {
       glow.style.setProperty('--gx', `${50 + x * 100}%`);
       if (lined) {
         // The lineup slides along its diagonal; nearer devices travel further, which reads as depth.
-        const f = smooth - keys.indexOf('finishes'), lh = wide ? Math.max(11, 12.5 / aspect) : 15 / aspect * 0.7;
+        const f = smooth - keys.indexOf('finishes'), lh = wide ? Math.max(11, 12.5 / aspect) : 12 / aspect;
         camera.position.set(0, 0, lh / 2 / tan);
         lineup.forEach((dv, n) => {
           const depth = n - 1, travel = calm ? 0 : -f * (1.2 + n * 0.7);
           dv.root.rotation.set(-0.42, -0.62 + depth * 0.04, 0.16);
           if (wide) dv.root.position.set(2.2 + depth * 4.3 + travel, 0.2 - depth * 1.3 - travel * 0.3, depth * 1.6);
-          else dv.root.position.set(depth * 1.1 + travel * 0.4, 1.9 - depth * 3.5 - travel * 0.3, depth * 1.6);
+          else dv.root.position.set(depth * 1.1 + travel * 0.4, 1.4 - depth * 3.4 - travel * 0.3, depth * 1.6);
         });
       }
       if (real - lastDraw > 1 / 20) {
@@ -180,10 +204,18 @@ export function startStage() {
       }
       renderer.render(scene, camera);
       labelBox.style.opacity = String(smoothstep(pose.open, 0.8, 1));
-      if (pose.open > 0.75) for (const { id, el } of labels) {
-        device.anchor(id, v).project(camera);
-        const half = el.firstElementChild!.clientWidth / 2 + 8;
-        el.style.transform = `translate(${clamp(((v.x + 1) / 2) * vw, half, vw - half)}px, ${((1 - v.y) / 2) * vh}px)`;
+      if (pose.open > 0.75) {
+        const placed: { x: number; y: number; w: number }[] = [];
+        const marks = labels.map(({ el, id }) => {
+          device.anchor(id, v).project(camera);
+          const w = el.firstElementChild!.clientWidth + 8;
+          return { el, w, x: clamp(((v.x + 1) / 2) * vw, w / 2 + 8, vw - w / 2 - 8), y: ((1 - v.y) / 2) * vh };
+        }).sort((m, n) => m.y - n.y);
+        // Push a label down when it would sit on top of one already placed.
+        for (const m of marks) {
+          for (const o of placed) if (Math.abs(m.x - o.x) < (m.w + o.w) / 2 && Math.abs(m.y - o.y) < 30) m.y = o.y + 30;
+          placed.push(m); m.el.style.transform = `translate(${m.x}px, ${m.y}px)`;
+        }
       }
     } else labelBox.style.opacity = '0';
     requestAnimationFrame(frame);
