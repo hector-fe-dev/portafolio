@@ -76,7 +76,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 </html>
 <style>
   .site-header { display: flex; align-items: center; gap: var(--space-3); min-height: 4.5rem; }
-  .name { margin-right: auto; font-weight: 720; font-stretch: 112%; text-decoration: none; }
+  .name { display: inline-flex; align-items: center; min-height: 2.75rem; margin-right: auto; font-weight: 720; font-stretch: 112%; text-decoration: none; }
   nav { display: flex; gap: clamp(0.9rem, 2.5vw, 2rem); }
   nav a { padding-block: 0.65rem; text-decoration: none; }
   nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; }

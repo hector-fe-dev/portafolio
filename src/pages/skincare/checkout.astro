@@ -1,0 +1,169 @@
+---
+import Layout from '../../skincare/Layout.astro';
+const shop = `${import.meta.env.BASE_URL}skincare/`;
+---
+<Layout title="Checkout, Ferna" description="Checkout for the Ferna demo store." bare>
+  <div class="co" data-co>
+    <a class="back" href={shop}>← Continue shopping</a>
+    <h1>Checkout</h1>
+
+    <div class="empty" hidden data-co-empty>
+      <p>Your bag is empty, so there's nothing to check out yet.</p>
+      <a class="btn" href={shop}>Browse products</a>
+    </div>
+
+    <div class="layout" data-co-main hidden>
+      <form novalidate data-co-form>
+        <p class="demo">This is a demo checkout. It asks only for delivery details, sends nothing and takes no payment.</p>
+        <fieldset>
+          <legend>Contact</legend>
+          <div class="field"><label for="c-email">Email</label><input id="c-email" type="email" autocomplete="email" inputmode="email" required /><p class="err" id="c-email-err"></p></div>
+        </fieldset>
+        <fieldset>
+          <legend>Delivery address</legend>
+          <div class="field"><label for="c-name">Full name</label><input id="c-name" autocomplete="name" required /><p class="err" id="c-name-err"></p></div>
+          <div class="field"><label for="c-street">Street and number</label><input id="c-street" autocomplete="address-line1" required /><p class="err" id="c-street-err"></p></div>
+          <div class="pair">
+            <div class="field"><label for="c-city">City</label><input id="c-city" autocomplete="address-level2" required /><p class="err" id="c-city-err"></p></div>
+            <div class="field"><label for="c-zip">Postal code</label><input id="c-zip" autocomplete="postal-code" inputmode="numeric" maxlength="5" required /><p class="err" id="c-zip-err"></p></div>
+          </div>
+          <p class="hint">Delivery within Mexico only.</p>
+        </fieldset>
+        <fieldset class="methods">
+          <legend>Delivery</legend>
+          <label><input type="radio" name="ship" value="standard" checked /><span><strong>Standard</strong><small>3 to 5 working days</small></span><b data-std></b></label>
+          <label><input type="radio" name="ship" value="express" /><span><strong>Express</strong><small>1 to 2 working days</small></span><b>$189 MXN</b></label>
+        </fieldset>
+        <button class="btn btn-wide" type="submit" data-place>Place order</button>
+      </form>
+
+      <aside class="summary" aria-labelledby="sum-title">
+        <h2 id="sum-title">Order summary</h2>
+        <ul data-co-lines></ul>
+        <dl>
+          <div><dt>Subtotal</dt><dd data-co-sub></dd></div>
+          <div><dt>Delivery</dt><dd data-co-ship></dd></div>
+          <div class="grand"><dt>Total</dt><dd data-co-total></dd></div>
+        </dl>
+      </aside>
+    </div>
+
+    <div class="done" hidden data-co-done tabindex="-1">
+      <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="var(--sage)" /><path d="M17 29l7 7 15-16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      <h2 data-done-title>Thank you</h2>
+      <p data-done-text></p>
+      <p class="small">This was a demo, so no order was placed, nothing was charged and your details went nowhere. Your bag has been emptied.</p>
+      <a class="btn" href={shop}>Back to the shop</a>
+    </div>
+  </div>
+</Layout>
+<script>
+  import { clear, getCatalog, getLines, money, packFor, priceOf, subtotal } from '../../skincare/bag';
+  const $ = <T extends HTMLElement = HTMLElement>(q: string) => document.querySelector<T>(q)!;
+  const STANDARD = 99, EXPRESS = 189;
+  const shipping = () => (document.querySelector<HTMLInputElement>('input[name=ship]:checked')!.value === 'express' ? EXPRESS : subtotal() >= getCatalog().free ? 0 : STANDARD);
+  let placed = false;
+
+  function render() {
+    if (placed) return;
+    const lines = getLines(), empty = lines.length === 0;
+    $('[data-co-empty]').hidden = !empty; $('[data-co-main]').hidden = empty;
+    if (empty) return;
+    $('[data-co-lines]').replaceChildren(...lines.map((l) => {
+      const p = getCatalog().products[l.id], li = document.createElement('li');
+      li.innerHTML = '<span class="thumb"></span><span class="nm"><strong></strong><small></small></span><span class="pr"></span>';
+      const th = li.querySelector<HTMLElement>('.thumb')!; th.style.background = p.tint; th.append(packFor(l.id));
+      li.querySelector('strong')!.textContent = p.name;
+      li.querySelector('small')!.textContent = `${l.size} · Qty ${l.qty}`;
+      li.querySelector('.pr')!.textContent = money(priceOf(l) * l.qty);
+      return li;
+    }));
+    const sub = subtotal(), ship = shipping();
+    $('[data-std]').textContent = sub >= getCatalog().free ? 'Free' : money(STANDARD);
+    $('[data-co-sub]').textContent = money(sub);
+    $('[data-co-ship]').textContent = ship ? money(ship) : 'Free';
+    $('[data-co-total]').textContent = money(sub + ship);
+  }
+  document.addEventListener('bag:change', render);
+  document.querySelectorAll('input[name=ship]').forEach((r) => r.addEventListener('change', render));
+  render();
+
+  const field = (id: string) => $<HTMLInputElement>(`#${id}`);
+  const rules: [string, (v: string) => string][] = [
+    ['c-email', (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Enter an email address like name@example.com.')],
+    ['c-name', (v) => (v ? '' : 'Enter the name for the delivery.')],
+    ['c-street', (v) => (v ? '' : 'Enter a street and number.')],
+    ['c-city', (v) => (v ? '' : 'Enter a city.')],
+    ['c-zip', (v) => (/^\d{5}$/.test(v) ? '' : 'Mexican postal codes have 5 digits.')],
+  ];
+  const check = (id: string, rule: (v: string) => string) => {
+    const el = field(id), msg = rule(el.value.trim());
+    el.setAttribute('aria-invalid', String(!!msg)); el.setAttribute('aria-describedby', `${id}-err`); $(`#${id}-err`).textContent = msg; return !msg;
+  };
+  rules.forEach(([id, rule]) => {
+    const el = field(id);
+    el.addEventListener('blur', () => { el.dataset.t = '1'; check(id, rule); });
+    el.addEventListener('input', () => { if (el.dataset.t) check(id, rule); });
+  });
+  $('[data-co-form]').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const bad = rules.filter(([id, rule]) => !check(id, rule));
+    if (bad.length) { field(bad[0][0]).focus(); return; }
+    const total = subtotal() + shipping(), first = field('c-name').value.trim().split(/\s+/)[0];
+    const ref = `FR-${Math.floor(10000 + Math.random() * 90000)}`;
+    placed = true;
+    $('[data-done-title]').textContent = `Thank you, ${first}`;
+    $('[data-done-text]').textContent = `Order ${ref} for ${money(total)} would now be on its way to ${field('c-city').value.trim()}.`;
+    clear();
+    $('[data-co-main]').hidden = true; $('[data-co-empty]').hidden = true;
+    const done = $('[data-co-done]'); done.hidden = false; done.focus();
+    scrollTo({ top: 0 });
+  });
+</script>
+<style>
+  .co { max-width: 68rem; margin: 0 auto; padding: 1.25rem clamp(1rem, 4vw, 3rem) 0; }
+  .back { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--soft); }
+  h1 { font-size: clamp(2.25rem, 1.6rem + 2vw, 3.25rem); margin-bottom: 1.5rem; }
+  .layout { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; }
+  form { display: grid; gap: 1.75rem; }
+  .demo { padding: 0.9rem 1rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--paper); font-size: 0.9375rem; }
+  fieldset { border: 0; display: grid; gap: 0.25rem; }
+  legend { margin-bottom: 0.75rem; font-family: 'Newsreader Variable', Georgia, serif; font-size: 1.5rem; }
+  .field { display: grid; gap: 0.35rem; }
+  .field label { font-weight: 600; font-size: 0.9375rem; }
+  .field input { min-height: 3rem; padding: 0 0.9rem; border: 1px solid #c7b7a4; border-radius: 0.6rem; background: var(--paper); font-size: 1rem; }
+  .field input:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .field input[aria-invalid='true'] { border-color: #b3412a; background: #fbefea; }
+  .err { min-height: 1.25rem; color: #9b3320; font-size: 0.875rem; font-weight: 500; }
+  .pair { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; }
+  .hint { color: var(--soft); font-size: 0.875rem; }
+  .methods { gap: 0.6rem; }
+  .methods label { display: flex; align-items: center; gap: 0.9rem; min-height: 4rem; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--paper); cursor: pointer; }
+  .methods label:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .methods input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--ink); }
+  .methods span { display: grid; flex: 1; }
+  .methods small { color: var(--soft); font-size: 0.875rem; }
+  .methods b { font-variant-numeric: tabular-nums; }
+  .summary { position: sticky; top: 1.5rem; padding: 1.5rem; border-radius: 1rem; background: var(--paper); }
+  .summary h2 { font-size: 1.5rem; }
+  .summary ul { list-style: none; margin-top: 1rem; }
+  .summary :global(li) { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; gap: 0.85rem; align-items: center; padding-block: 0.75rem; border-bottom: 1px solid var(--line); }
+  .summary :global(.thumb) { display: grid; place-items: center; aspect-ratio: 1; border-radius: 0.6rem; }
+  .summary :global(.thumb svg) { width: 80%; height: 90%; }
+  .summary :global(.nm) { display: grid; }
+  .summary :global(small) { color: var(--soft); }
+  .summary :global(.pr) { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .summary dl { margin: 1rem 0 0; display: grid; gap: 0.4rem; }
+  .summary dl div { display: flex; justify-content: space-between; }
+  .summary dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .grand { margin-top: 0.4rem; padding-top: 0.75rem; border-top: 1px solid var(--line); font-size: 1.125rem; font-weight: 700; }
+  .empty, .done { display: grid; justify-items: start; gap: 1rem; max-width: 36rem; padding-block: 1rem 2rem; }
+  .done:focus { outline: none; }
+  .done h2 { font-size: clamp(2rem, 1.5rem + 2vw, 3rem); }
+  .done p { font-size: 1.125rem; }
+  .done .small { font-size: 0.9375rem; color: var(--soft); }
+  @media (max-width: 52rem) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .summary { position: static; order: -1; }
+  }
+</style>

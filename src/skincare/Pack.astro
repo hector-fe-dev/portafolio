@@ -1,0 +1,61 @@
+---
+// Product packaging drawn in code: a few flat shapes, a cylinder sheen and a ground shadow.
+import { categories, type Product } from './products';
+interface Props { product: Product; class?: string; decorative?: boolean }
+const { product, class: cls, decorative = false } = Astro.props;
+const { shape, body, cap, label, ink } = product.pack;
+const kind = categories[product.category];
+// Where the label sits and how big it is, per shape.
+const lab = { bottle: [66, 150, 68, 86], pump: [62, 160, 76, 84], dropper: [70, 178, 60, 70], tube: [72, 110, 56, 90], jar: [48, 196, 104, 58] }[shape];
+const [lx, ly, lw, lh] = lab;
+---
+<svg class:list={['pack', cls]} viewBox="0 0 200 300" role={decorative ? undefined : 'img'} aria-hidden={decorative ? 'true' : undefined} aria-label={decorative ? undefined : `${product.name}, ${product.sizes[0].label}`}>
+  <defs>
+    <linearGradient id="fs" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity="0.18" /><stop offset="0.22" stop-color="#fff" stop-opacity="0.28" /><stop offset="0.45" stop-color="#fff" stop-opacity="0" /><stop offset="0.85" stop-color="#000" stop-opacity="0.08" /><stop offset="1" stop-color="#000" stop-opacity="0.22" /></linearGradient>
+  </defs>
+  <ellipse cx="100" cy="284" rx={shape === 'jar' ? 74 : 52} ry="7" fill="#000" opacity="0.12" />
+  {shape === 'bottle' && <g>
+    <rect x="82" y="64" width="36" height="34" rx="4" fill={body} />
+    <path d="M60 128c0-22 14-32 26-32h28c12 0 26 10 26 32v138a14 14 0 0 1-14 14H74a14 14 0 0 1-14-14z" fill={body} />
+    <rect x="78" y="30" width="44" height="40" rx="7" fill={cap} />
+    <path d="M60 128c0-22 14-32 26-32h28c12 0 26 10 26 32v138a14 14 0 0 1-14 14H74a14 14 0 0 1-14-14z" fill="url(#fs)" />
+    <rect x="78" y="30" width="44" height="40" rx="7" fill="url(#fs)" />
+  </g>}
+  {shape === 'pump' && <g>
+    <rect x="95" y="58" width="10" height="40" fill={cap} />
+    <path d="M78 46h52a4 4 0 0 1 4 4v4h14v8h-18v4a4 4 0 0 1-4 4H78a4 4 0 0 1-4-4V50a4 4 0 0 1 4-4z" fill={cap} />
+    <rect x="82" y="94" width="36" height="22" rx="4" fill={cap} />
+    <rect x="56" y="112" width="88" height="168" rx="18" fill={body} />
+    <rect x="56" y="112" width="88" height="168" rx="18" fill="url(#fs)" />
+    <rect x="82" y="94" width="36" height="22" rx="4" fill="url(#fs)" />
+  </g>}
+  {shape === 'dropper' && <g>
+    <ellipse cx="100" cy="82" rx="15" ry="26" fill={cap} />
+    <rect x="80" y="104" width="40" height="38" rx="5" fill={cap} />
+    <path d="M66 164c0-14 8-22 20-22h28c12 0 20 8 20 22v102a14 14 0 0 1-14 14H80a14 14 0 0 1-14-14z" fill={body} />
+    <path d="M66 164c0-14 8-22 20-22h28c12 0 20 8 20 22v102a14 14 0 0 1-14 14H80a14 14 0 0 1-14-14z" fill="url(#fs)" />
+    <rect x="80" y="104" width="40" height="38" rx="5" fill="url(#fs)" />
+    <ellipse cx="94" cy="72" rx="4" ry="10" fill="#fff" opacity="0.25" />
+  </g>}
+  {shape === 'tube' && <g>
+    <path d="M78 236L64 66h72l-14 170z" fill={body} />
+    <rect x="60" y="46" width="80" height="24" rx="3" fill={body} />
+    <path d="M66 52h68M66 58h68M66 64h68" stroke="#000" stroke-opacity="0.1" stroke-width="1.5" />
+    <rect x="72" y="232" width="56" height="48" rx="7" fill={cap} />
+    <path d="M78 236L64 66h72l-14 170z" fill="url(#fs)" />
+    <rect x="72" y="232" width="56" height="48" rx="7" fill="url(#fs)" />
+  </g>}
+  {shape === 'jar' && <g>
+    <rect x="40" y="170" width="120" height="110" rx="16" fill={body} />
+    <rect x="36" y="132" width="128" height="46" rx="10" fill={cap} />
+    <path d="M40 140h120M40 148h120" stroke="#000" stroke-opacity="0.06" stroke-width="1.5" />
+    <rect x="40" y="170" width="120" height="110" rx="16" fill="url(#fs)" />
+    <rect x="36" y="132" width="128" height="46" rx="10" fill="url(#fs)" />
+  </g>}
+  <g>
+    <rect x={lx} y={ly} width={lw} height={lh} rx="3" fill={label} opacity={label === body ? 0 : 1} />
+    <text x="100" y={ly + lh * 0.44} text-anchor="middle" fill={ink} font-family="'Newsreader Variable', Georgia, serif" font-style="italic" font-size={shape === 'jar' ? 22 : 19}>Ferna</text>
+    <text x="100" y={ly + lh * 0.44 + 16} text-anchor="middle" fill={ink} opacity="0.75" font-family="'Hanken Grotesk Variable', sans-serif" font-size="9">{kind}</text>
+    <path d={`M${100 - 10} ${ly + lh - 12}h20`} stroke={ink} stroke-opacity="0.4" />
+  </g>
+</svg>

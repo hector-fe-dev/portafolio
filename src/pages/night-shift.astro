@@ -1,0 +1,108 @@
+---
+import '@fontsource-variable/big-shoulders-display/wght';
+import '@fontsource-variable/geist';
+const base = import.meta.env.BASE_URL;
+// What the city is doing, and when. Hours past 24 belong to the next morning.
+const captions = [
+  { at: 18, until: 19.2, text: 'The city clocks off. Offices empty, and the first kitchens light up.' },
+  { at: 19.6, until: 21.2, text: 'Dinner in almost every window. The streets are still busy.' },
+  { at: 21.8, until: 23.6, text: 'Lights start going out, one floor at a time.' },
+  { at: 24.2, until: 26.2, text: 'Past midnight, only the night shift is awake: nurses, guards, a few people who can’t sleep.' },
+  { at: 26.8, until: 28.3, text: 'The quietest hour. Almost no cars, just the lamps and the red lights on the towers.' },
+  { at: 28.5, until: 29.6, text: 'Bakers and early buses. The first alarms go off.' },
+  { at: 29.65, until: 31, text: 'Morning. The night shift goes home.' },
+];
+const hours = [18, 21, 24, 27, 30];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Night Shift: a city from dusk to dawn</title>
+    <meta name="description" content="A city drawn in code. Scroll to move the clock from dusk to dawn, and light up windows as you pass. A motion experiment by Hector del Reguero." />
+    <meta name="theme-color" content="#0b1020" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  </head>
+  <body>
+    <canvas data-city aria-hidden="true"></canvas>
+    <header>
+      <a class="title" href="#top">Night Shift</a>
+      <a class="about" href={`${base}work/night-shift/`}>About this project</a>
+    </header>
+
+    <div class="hud">
+      <p class="clock"><span class="sr">The time is </span><time data-clock>18:00</time></p>
+      <div class="captions">{captions.map((c) => <p data-at={c.at} data-until={c.until}>{c.text}</p>)}</div>
+    </div>
+    <p class="hint" data-hint>Scroll to move the clock. Move your pointer or finger over the windows to switch on their lights.</p>
+
+    <nav class="rail" aria-label="Jump to an hour">
+      <div class="track-bar" aria-hidden="true"><span data-progress></span></div>
+      <div class="hours">{hours.map((h) => <button type="button" data-hour={h} aria-label={`Jump to ${String(h % 24).padStart(2, '0')}:00`}>{String(h % 24).padStart(2, '0')}</button>)}</div>
+      <button class="now" type="button" data-now>Jump to now</button>
+      <p class="now-note" aria-live="polite" data-now-note></p>
+    </nav>
+
+    <main id="top" class="track" data-track>
+      <h1 class="sr">Night Shift, a city from dusk to dawn</h1>
+      <p class="sr">An illustrated city at night. As you scroll, the time moves from 18:00 to 06:00: the sky darkens and lightens again, stars and the moon cross it, windows switch on and off as residents go about their evening, and traffic thins out and returns. The captions describe each part of the night.</p>
+    </main>
+
+    <footer>
+      <p class="title">Night Shift</p>
+      <p>A city drawn entirely in code on a canvas: no images, no 3D files. The buildings, the residents’ hours and the traffic are generated, and the same city appears on every visit. With reduced motion turned on, it shows calm still scenes every half hour instead.</p>
+      <p class="links"><a href={`${base}work/night-shift/`}>About this project</a><a href={base}>Hector del Reguero</a></p>
+    </footer>
+    <script>
+      import { startCity } from '../night-shift/city';
+      startCity();
+    </script>
+  </body>
+</html>
+<style is:global>
+  :root { --ink: #f4f1ea; --soft: #b9bfd0; --night: #0b1020; --amber: #ffcf7a; }
+  *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+  html { background: var(--night); }
+  body { margin: 0; color: var(--ink); font: 400 1.0625rem/1.5 'Geist Variable', system-ui, sans-serif; overflow-x: clip; }
+  p, h1 { margin: 0; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 4px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  canvas { position: fixed; inset: 0; display: block; }
+  header { position: fixed; z-index: 3; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 0.75rem clamp(1rem, 4vw, 2.5rem); text-shadow: 0 1px 12px #0008; }
+  .title { display: inline-flex; align-items: center; min-height: 2.75rem; font-family: 'Big Shoulders Display Variable', sans-serif; font-weight: 800; font-size: 1.5rem; letter-spacing: 0.01em; text-decoration: none; }
+  .about { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border: 1px solid #ffffff40; border-radius: 99px; background: #0b102066; backdrop-filter: blur(8px); text-decoration: none; font-size: 0.9375rem; }
+  .about:hover { background: #0b1020aa; }
+
+  .hud { position: fixed; z-index: 2; top: clamp(4rem, 12vh, 7rem); left: clamp(1rem, 4vw, 2.5rem); right: clamp(1rem, 4vw, 2.5rem); pointer-events: none; text-shadow: 0 2px 24px #0009; }
+  .clock { font-family: 'Big Shoulders Display Variable', sans-serif; font-weight: 700; font-size: clamp(5rem, 3rem + 11vw, 12rem); line-height: 0.85; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .captions { position: relative; margin-top: 1rem; max-width: 30rem; min-height: 6rem; }
+  .captions p { position: absolute; inset: 0 auto auto 0; font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); line-height: 1.4; text-wrap: pretty; opacity: 0; visibility: hidden; }
+  .hint { position: fixed; z-index: 2; left: 50%; bottom: 7.5rem; width: min(28rem, calc(100% - 2rem)); transform: translateX(-50%); padding: 0.75rem 1rem; border-radius: 0.75rem; background: #0b102099; backdrop-filter: blur(8px); color: var(--ink); font-size: 0.9375rem; text-align: center; pointer-events: none; }
+
+  .rail { position: fixed; z-index: 3; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.25rem 1rem; padding: 0.75rem clamp(1rem, 4vw, 2.5rem) max(0.9rem, env(safe-area-inset-bottom)); background: linear-gradient(transparent, #05070fcc 45%); }
+  .track-bar { grid-column: 1 / -1; height: 3px; border-radius: 3px; background: #ffffff26; overflow: hidden; }
+  .track-bar span { display: block; height: 100%; background: var(--amber); transform-origin: left; transform: scaleX(0); }
+  .hours { display: flex; justify-content: space-between; margin-inline: -0.75rem; }
+  .hours button { min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.5rem; border: 0; border-radius: 99px; background: none; color: var(--soft); font: 600 1rem/1 'Big Shoulders Display Variable', sans-serif; letter-spacing: 0.04em; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .hours button:hover { color: var(--ink); background: #ffffff14; }
+  .now { min-height: 2.75rem; padding: 0 1.1rem; border: 0; border-radius: 99px; background: var(--amber); color: #1a1408; font-family: inherit; font-weight: 600; font-size: 0.9375rem; line-height: 1; cursor: pointer; white-space: nowrap; }
+  .now:hover { background: #ffe0a6; }
+  .now-note { grid-column: 1 / -1; min-height: 0; color: var(--soft); font-size: 0.875rem; }
+  .now-note:empty { display: none; }
+
+  .track { position: relative; z-index: 1; height: 1100vh; }
+  footer { position: relative; z-index: 4; display: grid; gap: 0.9rem; padding: 4rem clamp(1rem, 4vw, 2.5rem) 3rem; background: var(--night); color: var(--soft); }
+  footer .title { color: var(--ink); font-size: 2.5rem; }
+  footer p { max-width: 62ch; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+  .links a { padding-block: 0.6rem; color: var(--ink); }
+
+  @media (max-width: 40rem) {
+    .hud { top: 4.25rem; }
+    .captions { max-width: none; }
+    .hint { bottom: 8.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .captions p { transition: none; } }
+</style>
