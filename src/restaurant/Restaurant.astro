@@ -1,0 +1,399 @@
+---
+import '@fontsource/gloock';
+import '@fontsource-variable/instrument-sans';
+import { Picture } from 'astro:assets';
+import { address, hours, menu, t, type Lang } from './content';
+import heroImg from '../assets/restaurant/rest-hero.jpg';
+import masaImg from '../assets/restaurant/rest-masa.jpg';
+import roomImg from '../assets/restaurant/rest-room.jpg';
+import facadeImg from '../assets/restaurant/rest-facade.jpg';
+import pastorImg from '../assets/restaurant/rest-dish-pastor.jpg';
+import moleImg from '../assets/restaurant/rest-dish-mole.jpg';
+import guacImg from '../assets/restaurant/rest-dish-guacamole.jpg';
+import churrosImg from '../assets/restaurant/rest-dish-churros.jpg';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+const base = import.meta.env.BASE_URL;
+const here = `${base}${lang === 'en' ? 'restaurant/' : 'restaurant/es/'}`;
+const there = `${base}${lang === 'en' ? 'restaurant/es/' : 'restaurant/'}`;
+const url = (p: string) => new URL(p, Astro.site).href;
+const hhmm = (m: number) => (m >= 24 * 60 ? s.midnight : `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+const price = (n: number) => `$${n}`;
+// Monday first, as both audiences read a week.
+const week = [1, 2, 3, 4, 5, 6, 0];
+
+// Photos are AI-generated illustrations of the invented restaurant.
+const en = lang === 'en';
+const photos = {
+  hero: { src: heroImg, alt: en ? 'Hands turning a tortilla on a black clay comal over a wood fire, next to two more tortillas, one of blue corn.' : 'Unas manos voltean una tortilla en un comal negro sobre leña, junto a otras dos tortillas, una de maíz azul.' },
+  masa: { src: masaImg, alt: en ? 'Fresh masa on a volcanic stone metate, with loose kernels of yellow, blue and red corn and a bowl of nixtamal.' : 'Masa fresca en un metate de piedra volcánica, con granos de maíz amarillo, azul y rojo y un tazón de nixtamal.' },
+  room: { src: roomImg, alt: en ? 'The dining room: arched windows, wooden tables, papel picado across the ceiling and the open kitchen at the back.' : 'El comedor: ventanas en arco, mesas de madera, papel picado en el techo y la cocina abierta al fondo.' },
+  facade: { src: facadeImg, alt: en ? 'The entrance at dusk: an ochre colonial wall, an open wooden door and bougainvillea over a cobbled street.' : 'La entrada al atardecer: muro colonial ocre, puerta de madera abierta y bugambilia sobre una calle empedrada.' },
+};
+const dishOf = (name: string) => menu.flatMap((m) => m.dishes).find((d) => d.name === name)!;
+const featured = [
+  { name: 'Tacos al pastor', src: pastorImg, alt: en ? 'Three tacos al pastor on blue corn tortillas with pineapple, onion and cilantro.' : 'Tres tacos al pastor en tortilla de maíz azul con piña, cebolla y cilantro.' },
+  { name: 'Mole negro', src: moleImg, alt: en ? 'A chicken leg in dark mole with sesame seeds and red rice.' : 'Pierna de pollo en mole negro con ajonjolí y arroz rojo.' },
+  { name: 'Guacamole de molcajete', src: guacImg, alt: en ? 'Chunky guacamole in a stone molcajete, surrounded by yellow and blue corn totopos.' : 'Guacamole martajado en molcajete de piedra, con totopos de maíz amarillo y azul.' },
+  { name: 'Churros', src: churrosImg, alt: en ? 'Cinnamon sugar churros beside a clay cup of hot chocolate.' : 'Churros con azúcar y canela junto a una taza de barro con chocolate caliente.' },
+].map((f) => ({ ...f, price: dishOf(f.name).price }));
+
+const ld = {
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: 'Comal y Sal', servesCuisine: 'Mexican', priceRange: '$$', url: url(here), inLanguage: lang,
+  address: { '@type': 'PostalAddress', streetAddress: address.street, addressLocality: address.city, addressRegion: address.region, postalCode: address.postal, addressCountry: address.country },
+  openingHoursSpecification: hours.flatMap((h, d) => (h ? [{ '@type': 'OpeningHoursSpecification', dayOfWeek: `https://schema.org/${t.en.days[d]}`, opens: hhmm(h[0]).replace(s.midnight, '00:00'), closes: h[1] >= 1440 ? '23:59' : hhmm(h[1]) }] : [])),
+  hasMenu: url(`${here}#menu`), acceptsReservations: true,
+};
+const client = {
+  lang, hours, locale: s.locale, days: s.days, open: s.open, closed: s.closed, closes: s.closes, opens: s.opens, today: s.today, at: s.at, midnight: s.midnight,
+  pickDate: s.pickDate, noTimes: s.noTimes, errDate: s.errDate, errClosed: s.errClosed, errTime: s.errTime, errName: s.errName, errEmail: s.errEmail,
+  one: s.people(1), many: s.people(2).replace('2', '{n}'),
+};
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{s.title}</title>
+    <meta name="description" content={s.description} />
+    <!-- An invented restaurant: kept out of search results so nobody tries to visit it. -->
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#f3e7cc" />
+    <link rel="canonical" href={url(here)} />
+    <link rel="alternate" hreflang="en" href={url(`${base}restaurant/`)} />
+    <link rel="alternate" hreflang="es" href={url(`${base}restaurant/es/`)} />
+    <link rel="alternate" hreflang="x-default" href={url(`${base}restaurant/`)} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <meta property="og:title" content={s.title} />
+    <meta property="og:description" content={s.description} />
+    <meta property="og:locale" content={lang === 'en' ? 'en_GB' : 'es_MX'} />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  </head>
+  <body>
+    <a class="skip" href="#menu">{s.nav.menu}</a>
+    <header>
+      <a class="mark" href={here}>Comal <i>y</i> Sal</a>
+      <nav aria-label={lang === 'en' ? 'Main' : 'Principal'}>
+        <a href="#menu">{s.nav.menu}</a><a href="#visit">{s.nav.visit}</a>
+      </nav>
+      <a class="lang" href={there} hreflang={lang === 'en' ? 'es' : 'en'} lang={lang === 'en' ? 'es' : 'en'}><span class="long">{s.other}</span><span class="short" aria-hidden="true">{s.otherShort}</span></a>
+      <a class="btn" href="#book">{s.nav.book}</a>
+    </header>
+
+    <svg class="picado" viewBox="0 0 1200 120" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+      <defs>
+        <pattern id="cut" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="#fff" /><path d="M22 6l7 16-7 16-7-16z M6 22a4 4 0 1 0 0.1 0 M38 22a4 4 0 1 0 0.1 0" fill="#000" /></pattern>
+        <mask id="flag" maskContentUnits="userSpaceOnUse"><rect width="1200" height="120" fill="url(#cut)" /></mask>
+      </defs>
+      <path d="M0 8 Q600 26 1200 8" fill="none" stroke="#1f1a16" stroke-width="1.5" />
+      {Array.from({ length: 14 }, (_, i) => {
+        const x = i * 88 + 6, sag = 8 + Math.sin((i / 13) * Math.PI) * 18;
+        return <g transform={`translate(${x} ${sag}) rotate(${((i % 3) - 1) * 1.5})`} mask="url(#flag)"><path d={`M0 0h76v82 ${Array.from({ length: 6 }, () => `l-${76 / 12} 8 l-${76 / 12} -8`).join(' ')}z`} fill={['#a3271b', '#e8a33d', '#4f6e45', '#1f1a16'][i % 4]} /></g>;
+      })}
+    </svg>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <h1>{s.hero}</h1>
+          <p class="lede">{s.heroText}</p>
+          <div class="row">
+            <a class="btn btn-big" href="#book">{s.nav.book}</a>
+            <a class="link" href="#menu">{s.seeMenu}</a>
+          </div>
+          <p class="status" data-status><span class="dot"></span><span data-status-text>&nbsp;</span></p>
+        </div>
+        <Picture pictureAttributes={{ class: 'hero-img' }} src={photos.hero.src} alt={photos.hero.alt} formats={['avif', 'webp']} widths={[480, 800, 1152]} sizes="(max-width: 52rem) 100vw, 50vw" loading="eager" fetchpriority="high" />
+      </section>
+
+      <section class="menu" id="menu" aria-labelledby="menu-title">
+        <div class="menu-head">
+          <h2 id="menu-title">{s.menuTitle}</h2>
+          <p>{s.menuText}</p>
+        </div>
+        <ul class="featured" aria-label={en ? 'From the kitchen' : 'De la cocina'}>
+          {featured.map((f) => (
+            <li>
+              <figure>
+                <Picture src={f.src} alt={f.alt} formats={['avif', 'webp']} widths={[360, 600, 900]} sizes="(max-width: 52rem) 72vw, 24vw" />
+                <figcaption><span lang="es">{f.name}</span><span>${f.price}</span></figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+        <div class="tools">
+          <div class="chips" role="group" aria-label={lang === 'en' ? 'Filter dishes' : 'Filtrar platillos'}>
+            {(['all', 'veg', 'hot'] as const).map((f) => <button type="button" data-filter={f} aria-pressed={f === 'all' ? 'true' : 'false'}>{f !== 'all' && <span class={`tag tag-${f}`} aria-hidden="true" />}{s.filters[f]}</button>)}
+          </div>
+          <nav class="jump" aria-label={lang === 'en' ? 'Menu sections' : 'Secciones del menú'}>{menu.map((sec) => <a href={`#${sec.id}`}>{sec.name[lang]}</a>)}</nav>
+        </div>
+        <div class="sections">
+          {menu.map((sec) => (
+            <section class="sec" id={sec.id} aria-labelledby={`${sec.id}-h`}>
+              <h3 id={`${sec.id}-h`}>{sec.name[lang]}</h3>
+              {sec.note && <p class="note">{sec.note[lang]}</p>}
+              <ul>
+                {sec.dishes.map((d) => (
+                  <li data-veg={d.veg ? '1' : undefined} data-hot={d.hot ? '1' : undefined}>
+                    <p class="dish"><span class="name" lang="es">{d.name}</span><span class="lead" aria-hidden="true"></span><span class="price">{price(d.price)}</span></p>
+                    <p class="desc">{d.text[lang]}
+                      {d.veg && <span class="tag tag-veg" role="img" aria-label={s.vegLabel} title={s.vegLabel} />}
+                      {d.hot && Array.from({ length: d.hot }, (_, k) => <span class="tag tag-hot" role={k === 0 ? 'img' : undefined} aria-label={k === 0 ? s.hotLabel : undefined} aria-hidden={k === 0 ? undefined : 'true'} title={s.hotLabel} />)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          <p class="empty" hidden data-empty>{s.noDishes}</p>
+        </div>
+      </section>
+
+      <section class="story">
+        <Picture pictureAttributes={{ class: 'story-img' }} src={photos.masa.src} alt={photos.masa.alt} formats={['avif', 'webp']} widths={[480, 800, 1152]} sizes="(max-width: 52rem) 100vw, 50vw" />
+        <div>
+          <h2>{s.storyTitle}</h2>
+          <p>{s.storyText}</p>
+        </div>
+      </section>
+
+      <Picture pictureAttributes={{ class: 'room' }} src={photos.room.src} alt={photos.room.alt} formats={['avif', 'webp']} widths={[640, 1152]} sizes="100vw" />
+      <section class="visit" id="visit" aria-labelledby="visit-title">
+        <h2 id="visit-title">{s.visitTitle}</h2>
+        <div class="visit-grid">
+          <table class="hours">
+            <caption class="sr">{lang === 'en' ? 'Opening hours' : 'Horario'}</caption>
+            <tbody>
+              {week.map((d) => <tr data-day={d}><th scope="row">{s.days[d]}</th><td>{hours[d] ? `${hhmm(hours[d]![0])} – ${hhmm(hours[d]![1])}` : s.closedDay}</td></tr>)}
+            </tbody>
+          </table>
+          <div class="where">
+            <Picture pictureAttributes={{ class: 'facade' }} src={photos.facade.src} alt={photos.facade.alt} formats={['avif', 'webp']} widths={[480, 800]} sizes="(max-width: 52rem) 100vw, 40vw" />
+            <address>{address.street}<br />{address.area}, {address.postal}<br />{address.city}, {address.region}</address>
+            <p>{s.gettingHere}</p>
+            <p>{s.access}</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="book" id="book" aria-labelledby="book-title">
+        <div class="book-head">
+          <h2 id="book-title">{s.bookTitle}</h2>
+          <p>{s.bookText}</p>
+          <p class="demo">{s.demo}</p>
+        </div>
+        <form novalidate data-book>
+          <div class="field">
+            <label for="b-date">{s.date}</label>
+            <input id="b-date" name="date" type="date" required aria-describedby="b-date-err" />
+            <p class="err" id="b-date-err" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="b-time">{s.time}</label>
+            <select id="b-time" name="time" required aria-describedby="b-time-err" disabled><option value="">{s.pickDate}</option></select>
+            <p class="err" id="b-time-err" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <span class="label" id="b-guests-l">{s.guests}</span>
+            <div class="stepper" role="group" aria-labelledby="b-guests-l">
+              <button type="button" data-step="-1" aria-label={s.less}>−</button>
+              <output id="b-guests" aria-live="polite">2</output>
+              <button type="button" data-step="1" aria-label={s.more}>+</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="b-name">{s.name}</label>
+            <input id="b-name" name="name" autocomplete="name" required aria-describedby="b-name-err" />
+            <p class="err" id="b-name-err" aria-live="polite"></p>
+          </div>
+          <div class="field wide">
+            <label for="b-email">{s.email}</label>
+            <input id="b-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="b-email-err" />
+            <p class="err" id="b-email-err" aria-live="polite"></p>
+          </div>
+          <div class="field wide">
+            <label for="b-notes">{s.notes}</label>
+            <textarea id="b-notes" name="notes" rows="3" placeholder={s.notesHint}></textarea>
+          </div>
+          <button class="btn btn-big wide" type="submit">{s.submit}</button>
+        </form>
+        <div class="done" hidden data-done tabindex="-1">
+          <h3>{s.doneTitle}</h3>
+          <p class="summary" data-summary></p>
+          <p>{s.doneText}</p>
+          <button type="button" class="link" data-again>{s.again}</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p class="mark">Comal <i>y</i> Sal</p>
+      <p>{s.fictional} {en ? 'Its photos are AI-generated illustrations.' : 'Sus fotos son ilustraciones generadas con IA.'}</p>
+      <p class="links"><a href={`${base}work/restaurant/`}>{s.about}</a><a href={base}>Hector del Reguero</a></p>
+    </footer>
+
+    <script type="application/json" id="i18n" set:html={JSON.stringify(client)} />
+    <script>
+      import { startRestaurant } from './client';
+      startRestaurant();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  :root { --masa: #f3e7cc; --masa-2: #eadbb8; --comal: #1f1a16; --soft: #5e5248; --chile: #a3271b; --chile-2: #861d13; --agave: #4f6e45; --marigold: #e8a33d; --rule: #d6c49c; }
+  *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+  body { margin: 0; background: var(--masa); color: var(--comal); font: 400 1.0625rem/1.55 'Instrument Sans Variable', system-ui, sans-serif; overflow-x: clip; }
+  h1, h2, h3, p, ul, figure { margin: 0; padding: 0; }
+  h1, h2, h3, .mark { font-family: Gloock, Georgia, serif; font-weight: 400; letter-spacing: -0.01em; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--chile); outline-offset: 3px; border-radius: 3px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .skip { position: absolute; left: 1rem; top: -4rem; z-index: 10; padding: 0.6rem 1rem; background: var(--comal); color: var(--masa); }
+  .skip:focus { top: 1rem; }
+
+  header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 1.5rem; padding: 0.6rem clamp(1rem, 4vw, 3rem); background: color-mix(in srgb, var(--masa) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule); }
+  .mark { font-size: 1.5rem; text-decoration: none; margin-right: auto; white-space: nowrap; }
+  .mark i { color: var(--chile); font-style: normal; }
+  header .mark { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  header nav { display: flex; gap: 1.5rem; }
+  header nav a, .lang { text-decoration: none; padding-block: 0.7rem; }
+  header nav a:hover, .lang:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .lang .short { display: none; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.25rem; border: 0; border-radius: 99px; background: var(--chile); color: #fff8ec; font-family: inherit; font-weight: 600; font-size: 1rem; line-height: 1; text-decoration: none; cursor: pointer; transition: background 0.2s, transform 0.2s; white-space: nowrap; }
+  .btn:hover { background: var(--chile-2); }
+  .btn:active { transform: scale(0.97); }
+  .btn-big { min-height: 3.25rem; padding-inline: 1.75rem; font-size: 1.0625rem; }
+  .link { padding: 0.6rem 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; cursor: pointer; }
+
+  .picado { display: block; width: 100%; height: clamp(70px, 9vw, 120px); margin-bottom: -1rem; }
+
+  section { padding-inline: clamp(1rem, 5vw, 4rem); }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; max-width: 82rem; margin: 0 auto; padding-block: clamp(1rem, 3vw, 2.5rem) clamp(3rem, 6vw, 5rem); }
+  h1 { font-size: clamp(2.6rem, 1.4rem + 4.4vw, 5.25rem); line-height: 1; text-wrap: balance; }
+  .lede { margin-top: 1.25rem; max-width: 36ch; font-size: clamp(1.125rem, 1rem + 0.4vw, 1.3rem); color: var(--soft); text-wrap: pretty; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 2rem; }
+  .status { display: inline-flex; align-items: center; gap: 0.6rem; margin-top: 2rem; padding: 0.5rem 0.9rem; border: 1px solid var(--rule); border-radius: 99px; font-size: 0.9375rem; font-weight: 500; }
+  .dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--soft); }
+  .status.is-open .dot { background: var(--agave); box-shadow: 0 0 0 4px color-mix(in srgb, var(--agave) 22%, transparent); }
+  .status.is-closed .dot { background: var(--chile); }
+
+  picture { display: block; }
+  picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* The hero photo is cut on a diagonal and revealed by a marigold line sweeping across it.
+     --p is how far the sweep has travelled, --k the slant of the line, --cut the slant kept on the left edge. */
+  @property --p { syntax: '<percentage>'; inherits: true; initial-value: 101%; }
+  .hero-img { --k: 16%; --cut: 16%; position: relative; aspect-ratio: 4 / 4.4; overflow: hidden; clip-path: polygon(var(--cut) 0, calc(var(--p) + var(--k)) 0, var(--p) 100%, 0 100%); animation: sweep 1.5s cubic-bezier(0.7, 0, 0.2, 1) 0.15s both; }
+  .hero-img img { object-position: 40% 50%; animation: settle 2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both; }
+  .hero-img::after { content: ''; position: absolute; inset: 0; background: var(--marigold); clip-path: polygon(calc(var(--p) + var(--k) - 1.4%) 0, calc(var(--p) + var(--k)) 0, var(--p) 100%, calc(var(--p) - 1.4%) 100%); animation: line-out 0.3s ease 1.45s both; pointer-events: none; }
+  @keyframes sweep { from { --p: 0%; } to { --p: 101%; } }
+  @keyframes settle { from { transform: scale(1.08); } }
+  @keyframes line-out { to { opacity: 0; } }
+  .featured { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(0.75rem, 1.5vw, 1.25rem); margin-top: 1.75rem; }
+  .featured figure { margin: 0; }
+  .featured picture { aspect-ratio: 4 / 3.4; border-radius: 0.9rem; overflow: hidden; }
+  .featured img { transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .featured li:hover img { transform: scale(1.04); }
+  .featured figcaption { display: flex; justify-content: space-between; gap: 0.75rem; padding-top: 0.6rem; font-weight: 600; }
+  .featured figcaption span:last-child { color: var(--soft); font-variant-numeric: tabular-nums; }
+  .story-img { aspect-ratio: 4 / 3; border-radius: 1rem; overflow: hidden; }
+  .room { height: clamp(16rem, 42vw, 34rem); }
+  .room img { object-position: 50% 45%; }
+  .facade { aspect-ratio: 16 / 10; margin-bottom: 1.5rem; border-radius: 0.9rem; overflow: hidden; }
+  .menu { max-width: 82rem; margin: 0 auto; padding-block: clamp(3rem, 6vw, 5rem); border-top: 2px solid var(--comal); }
+  .menu-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 2rem; }
+  h2 { font-size: clamp(2.25rem, 1.4rem + 3vw, 3.75rem); line-height: 1.02; }
+  .menu-head p { color: var(--soft); }
+  .tools { position: sticky; top: 3.9rem; z-index: 3; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 2rem; margin: 1.75rem calc(-1 * clamp(1rem, 5vw, 4rem)) 0; padding: 0.75rem clamp(1rem, 5vw, 4rem); background: var(--masa); border-bottom: 1px solid var(--rule); }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chips button { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; padding: 0 1rem; border: 1.5px solid var(--comal); border-radius: 99px; background: transparent; color: var(--comal); font-family: inherit; font-weight: 500; font-size: 0.9375rem; line-height: 1; cursor: pointer; transition: background 0.2s, color 0.2s; }
+  .chips button:hover { background: var(--masa-2); }
+  .chips button[aria-pressed='true'] { background: var(--comal); color: var(--masa); }
+  .jump { display: flex; gap: 1.25rem; overflow-x: auto; scrollbar-width: none; }
+  .jump::-webkit-scrollbar { display: none; }
+  .jump a { flex: none; display: flex; align-items: center; min-height: 2.75rem; text-decoration: none; font-weight: 500; color: var(--soft); }
+  .jump a:hover { color: var(--comal); text-decoration: underline; text-underline-offset: 4px; }
+  .sections { columns: 2 24rem; column-gap: clamp(2rem, 5vw, 5rem); margin-top: 2.5rem; }
+  .sec { break-inside: avoid; padding: 0 0 2.5rem; }
+  .sec h3 { font-size: 1.875rem; line-height: 1.1; }
+  .note { margin-top: 0.35rem; color: var(--soft); font-style: italic; }
+  .sec ul { list-style: none; margin-top: 1rem; }
+  .sec li { padding-block: 0.8rem; border-top: 1px dashed var(--rule); }
+  .sec li[hidden] { display: none; }
+  .dish { display: flex; align-items: baseline; gap: 0.6rem; font-weight: 600; font-size: 1.0625rem; }
+  .lead { flex: 1; border-bottom: 2px dotted color-mix(in srgb, var(--comal) 35%, transparent); transform: translateY(-0.3em); min-width: 1rem; }
+  .price { font-variant-numeric: tabular-nums; }
+  .desc { margin-top: 0.2rem; color: var(--soft); font-size: 0.975rem; text-wrap: pretty; }
+  .tag { display: inline-block; width: 0.8rem; height: 0.8rem; margin-left: 0.4rem; vertical-align: -0.05em; }
+  .tag-veg { border-radius: 0 60% 0 60%; background: var(--agave); }
+  .tag-hot { border-radius: 50% 50% 50% 0; background: var(--chile); transform: rotate(-45deg) scale(0.85); margin-left: 0.15rem; }
+  .chips .tag { margin: 0; }
+  .empty { padding: 2rem 0; color: var(--soft); }
+
+  .story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; padding-block: clamp(3.5rem, 8vw, 7rem); background: var(--comal); color: var(--masa); }
+  .story > div:last-child { max-width: 34rem; }
+  .story p { margin-top: 1.25rem; font-size: clamp(1.125rem, 1rem + 0.4vw, 1.3rem); color: #d9ccb2; text-wrap: pretty; }
+
+  .visit { max-width: 82rem; margin: 0 auto; padding-block: clamp(3.5rem, 7vw, 6rem); }
+  .visit-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); margin-top: 2rem; }
+  .hours { width: 100%; border-collapse: collapse; font-size: 1.0625rem; }
+  .hours th, .hours td { padding: 0.8rem 0; border-top: 1px solid var(--rule); text-align: left; font-weight: 400; }
+  .hours td { text-align: right; font-variant-numeric: tabular-nums; }
+  .hours tr.today { font-weight: 700; }
+  .hours tr.today th::after { content: ''; display: inline-block; width: 0.5rem; height: 0.5rem; margin-left: 0.6rem; border-radius: 50%; background: var(--chile); vertical-align: 0.15em; }
+  address { font-style: normal; font-size: 1.375rem; line-height: 1.35; font-family: Gloock, Georgia, serif; }
+  .where p { margin-top: 1rem; color: var(--soft); max-width: 40ch; }
+
+  .book { padding-block: clamp(3.5rem, 7vw, 6rem); background: var(--masa-2); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+  .book-head p { margin-top: 1rem; color: var(--soft); max-width: 36ch; }
+  .book-head .demo { padding: 0.8rem 1rem; border: 1.5px solid var(--chile); border-radius: 0.6rem; background: var(--masa); color: var(--comal); font-size: 0.9375rem; }
+  form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1.25rem; }
+  .field { display: grid; gap: 0.4rem; align-content: start; }
+  .wide { grid-column: 1 / -1; }
+  label, .label { font-weight: 600; font-size: 0.9375rem; }
+  input, select, textarea { width: 100%; min-height: 3rem; padding: 0.7rem 0.9rem; border: 1.5px solid #b9a77f; border-radius: 0.6rem; background: #fffaf0; color: var(--comal); font-family: inherit; font-weight: 400; font-size: 1rem; line-height: 1.3; }
+  textarea { resize: vertical; }
+  select:disabled { opacity: 0.6; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--chile); outline-offset: 1px; border-color: var(--comal); }
+  [aria-invalid='true'] { border-color: var(--chile); background: #fff1ec; }
+  .err { min-height: 1.2em; color: var(--chile-2); font-size: 0.875rem; font-weight: 500; }
+  .stepper { display: flex; align-items: center; justify-content: space-between; min-height: 3rem; border: 1.5px solid #b9a77f; border-radius: 0.6rem; background: #fffaf0; }
+  .stepper button { width: 3rem; height: 3rem; border: 0; background: none; color: var(--comal); font-size: 1.5rem; cursor: pointer; border-radius: 0.6rem; }
+  .stepper button:hover { background: var(--masa); }
+  .stepper button:disabled { opacity: 0.3; cursor: default; }
+  .stepper output { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .done { padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: 1rem; background: var(--masa); border: 2px solid var(--comal); }
+  .done h3 { font-size: 2rem; }
+  .done p { margin-top: 0.75rem; color: var(--soft); }
+  .done .summary { color: var(--comal); font-size: 1.25rem; font-weight: 600; }
+  .done:focus { outline: none; }
+
+  footer { display: grid; gap: 0.75rem; padding: 3rem clamp(1rem, 5vw, 4rem) 2.5rem; background: var(--comal); color: #c9bba0; font-size: 0.9375rem; }
+  footer .mark { color: var(--masa); font-size: 2rem; }
+  footer p { max-width: 62ch; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+  .links a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--masa); }
+
+  @media (max-width: 52rem) {
+    header { gap: 0.75rem; }
+    header nav, .lang .long { display: none; }
+    .lang .short { display: inline; font-weight: 600; padding: 0.7rem 0.4rem; }
+    .mark { font-size: 1.3rem; }
+    .hero, .story, .visit-grid, .book { grid-template-columns: minmax(0, 1fr); }
+    .hero { padding-top: 0.5rem; }
+    .hero-img { --k: 22%; --cut: 0%; order: -1; aspect-ratio: 4 / 3; margin-inline: calc(-1 * clamp(1rem, 5vw, 4rem)); animation-name: sweep-phone; }
+    @keyframes sweep-phone { from { --p: -22%; } to { --p: 101%; } }
+    .featured { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: clamp(1rem, 5vw, 4rem); margin-inline: calc(-1 * clamp(1rem, 5vw, 4rem)); padding-inline: clamp(1rem, 5vw, 4rem); scrollbar-width: none; }
+    .featured::-webkit-scrollbar { display: none; }
+    .featured li { flex: none; width: 72%; scroll-snap-align: start; }
+    .tools { top: 3.6rem; flex-direction: column; flex-wrap: nowrap; gap: 0.25rem; }
+    .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .chips button { flex: none; }
+  }
+  @media (max-width: 30rem) { form { grid-template-columns: minmax(0, 1fr); } .btn { padding-inline: 1rem; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .hero-img, .hero-img img { animation: none; } .hero-img::after { display: none; } .featured img { transition: none; } .btn:active { transform: none; } }
+</style>

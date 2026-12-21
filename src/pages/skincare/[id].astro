@@ -1,0 +1,132 @@
+---
+import Layout from '../../skincare/Layout.astro';
+import Pack from '../../skincare/Pack.astro';
+import { categories, concerns, money, products, skins, type Product } from '../../skincare/products';
+
+export function getStaticPaths() {
+  return products.map((product) => ({ params: { id: product.id }, props: { product } }));
+}
+interface Props { product: Product }
+const { product: p } = Astro.props;
+const shop = `${import.meta.env.BASE_URL}skincare/`;
+// Related: same skin concerns first, never the product itself.
+const related = products.filter((o) => o.id !== p.id).map((o) => ({ o, score: o.concerns.filter((c) => p.concerns.includes(c)).length + (o.category !== p.category ? 0.5 : 0) })).sort((a, b) => b.score - a.score).slice(0, 3).map((r) => r.o);
+---
+<Layout title={`${p.name}, Ferna`} description={p.short}>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href={shop}>Shop</a><span aria-hidden="true">/</span><a href={`${shop}?cat=${p.category}`}>{categories[p.category]}</a><span aria-hidden="true">/</span><span aria-current="page">{p.name}</span></nav>
+  <article class="product" data-product={p.id}>
+    <div class="visual" style={`--tint:${p.tint}`}><Pack product={p} /></div>
+    <div class="info">
+      <p class="kind">{categories[p.category]}</p>
+      <h1>{p.name}</h1>
+      <p class="short">{p.short}</p>
+      <p class="price" data-price aria-live="polite">{money(p.sizes[0].price)}</p>
+
+      <fieldset class="sizes">
+        <legend>Size</legend>
+        {p.sizes.map((s, i) => <label><input type="radio" name="size" value={s.label} data-p={s.price} checked={i === 0} /><span>{s.label}</span></label>)}
+      </fieldset>
+
+      <div class="buy">
+        <div class="stepper" role="group" aria-label="Quantity">
+          <button type="button" data-qty="-1" aria-label="One fewer" disabled>−</button>
+          <output data-qty-out>1</output>
+          <button type="button" data-qty="1" aria-label="One more">+</button>
+        </div>
+        <button class="btn" type="button" data-add>Add to bag</button>
+      </div>
+
+      <dl class="suits">
+        <div><dt>Suits</dt><dd>{p.skin.length === 5 ? 'All skin types' : p.skin.map((s) => skins[s]).join(', ')}</dd></div>
+        <div><dt>Helps with</dt><dd>{p.concerns.map((c) => concerns[c]).join(', ')}</dd></div>
+      </dl>
+
+      <div class="more">
+        <details open><summary>About</summary><p>{p.text}</p></details>
+        <details><summary>Key ingredients</summary><ul class="keys">{p.key.map(([k, v]) => <li><strong>{k}</strong><span>{v}</span></li>)}</ul></details>
+        <details><summary>How to use</summary><p>{p.use}</p></details>
+        <details><summary>Full ingredients</summary><p class="inci">{p.inci}</p></details>
+      </div>
+    </div>
+  </article>
+
+  <section class="related" aria-labelledby="rel-title">
+    <h2 id="rel-title">Goes well with</h2>
+    <ul>
+      {related.map((o) => (
+        <li>
+          <a class="tile" href={`${shop}${o.id}/`} style={`--tint:${o.tint}`} tabindex="-1" aria-hidden="true"><Pack product={o} decorative /></a>
+          <h3><a href={`${shop}${o.id}/`}>{o.name}</a></h3>
+          <p>{money(Math.min(...o.sizes.map((s) => s.price)))}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Layout>
+<script>
+  import { add, money, openBag } from '../../skincare/bag';
+  const root = document.querySelector<HTMLElement>('[data-product]')!;
+  const id = root.dataset.product!;
+  const price = root.querySelector<HTMLElement>('[data-price]')!, out = root.querySelector<HTMLOutputElement>('[data-qty-out]')!;
+  const [less, more] = [...root.querySelectorAll<HTMLButtonElement>('[data-qty]')];
+  let qty = 1;
+  const size = () => root.querySelector<HTMLInputElement>('input[name=size]:checked')!;
+  const paint = () => { out.textContent = String(qty); less.disabled = qty <= 1; more.disabled = qty >= 9; price.textContent = money(Number(size().dataset.p) * qty); };
+  root.querySelectorAll('input[name=size]').forEach((r) => r.addEventListener('change', paint));
+  less.addEventListener('click', () => { qty = Math.max(1, qty - 1); paint(); });
+  more.addEventListener('click', () => { qty = Math.min(9, qty + 1); paint(); });
+  root.querySelector('[data-add]')!.addEventListener('click', () => { add(id, size().value, qty); qty = 1; paint(); openBag(); });
+</script>
+<style>
+  .crumbs { display: flex; flex-wrap: wrap; gap: 0.5rem; max-width: 84rem; margin: 0 auto; padding: 1.25rem clamp(1rem, 4vw, 3rem) 0; color: var(--soft); font-size: 0.875rem; }
+  .crumbs a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .crumbs span { display: inline-flex; align-items: center; }
+  .product { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 5rem); max-width: 84rem; margin: 0 auto; padding: 1rem clamp(1rem, 4vw, 3rem) 0; align-items: start; }
+  .visual { position: sticky; top: 5rem; display: grid; place-items: center; aspect-ratio: 1; border-radius: 1.5rem; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--tint) 70%, #fff), var(--tint) 70%); }
+  .visual :global(svg) { width: 52%; height: auto; }
+  .kind { color: var(--soft); }
+  h1 { margin-top: 0.25rem; font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.75rem); line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; }
+  .short { margin-top: 0.75rem; color: var(--soft); font-size: 1.1875rem; text-wrap: pretty; }
+  .price { margin-top: 1.25rem; font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sizes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; border: 0; }
+  .sizes legend { margin-bottom: 0.5rem; font-weight: 700; }
+  .sizes label { position: relative; }
+  .sizes input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .sizes span { display: flex; align-items: center; min-height: 2.75rem; padding: 0 1.2rem; border: 1px solid var(--line); border-radius: 99px; background: var(--paper); }
+  .sizes input:checked + span { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 600; }
+  .sizes input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .buy { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
+  .buy .btn { flex: 1; }
+  .suits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 2rem 0 0; padding-block: 1.25rem; border-block: 1px solid var(--line); }
+  .suits dt { color: var(--soft); font-size: 0.875rem; }
+  .suits dd { margin: 0.2rem 0 0; font-weight: 500; }
+  .more details { border-bottom: 1px solid var(--line); }
+  .more summary { display: flex; align-items: center; justify-content: space-between; min-height: 3.5rem; font-weight: 600; cursor: pointer; list-style: none; }
+  .more summary::-webkit-details-marker { display: none; }
+  .more summary::after { content: '+'; font-size: 1.5rem; font-weight: 300; transition: transform 0.2s; }
+  .more details[open] summary::after { transform: rotate(45deg); }
+  .more details > :not(summary) { padding-bottom: 1.25rem; color: var(--soft); text-wrap: pretty; }
+  .keys { list-style: none; display: grid; gap: 0.75rem; }
+  .keys li { display: grid; }
+  .keys strong { color: var(--ink); }
+  .inci { font-size: 0.875rem; }
+  .related { max-width: 84rem; margin: 0 auto; padding: clamp(3rem, 6vw, 5rem) clamp(1rem, 4vw, 3rem) 0; }
+  .related h2 { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem); }
+  .related ul { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.75rem, 2vw, 1.75rem); margin-top: 1.5rem; }
+  .related .tile { display: grid; place-items: center; aspect-ratio: 1; border-radius: 1rem; background: var(--tint); }
+  .related .tile :global(svg) { width: 50%; height: auto; }
+  .related h3 { margin-top: 0.75rem; font-size: 1.125rem; line-height: 1.2; }
+  .related li { position: relative; }
+  .related h3 a { text-decoration: none; }
+  /* The whole tile is the tap target. */
+  .related h3 a::before { content: ''; position: absolute; inset: 0; }
+  .related h3 a:hover { text-decoration: underline; }
+  .related p { margin-top: 0.25rem; color: var(--soft); font-variant-numeric: tabular-nums; }
+  @media (max-width: 52rem) {
+    .product { grid-template-columns: minmax(0, 1fr); }
+    .visual { position: static; aspect-ratio: 1.2; }
+    .visual :global(svg) { width: 40%; }
+    .related ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .related li:nth-child(3) { display: none; }
+  }
+</style>

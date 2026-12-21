@@ -1,0 +1,157 @@
+---
+import Layout from '../../skincare/Layout.astro';
+import Pack from '../../skincare/Pack.astro';
+import { categories, concerns, from, money, products, skins } from '../../skincare/products';
+const base = import.meta.env.BASE_URL;
+const shop = `${base}skincare/`;
+const hero = ['cacao-cleansing-balm', 'vitamin-c-drops', 'nopal-gel-cleanser', 'hibiscus-aha-serum', 'mineral-sunscreen-spf50'].map((id) => products.find((p) => p.id === id)!);
+---
+<Layout title="Ferna, skincare made with Mexican botanicals" description="A demo store for Ferna, an invented skincare brand: cleansers, serums, moisturisers and sunscreen made with nopal, agave, cacao and hibiscus.">
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>Skincare made with Mexican botanicals.</h1>
+      <p>Nopal, agave, cacao and hibiscus, in short routines that are easy to keep. Find what suits your skin below.</p>
+      <a class="btn" href="#shop">Shop all products</a>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="arch"></div>
+      {hero.map((p, i) => <div class={`pos pos-${i}`}><Pack product={p} decorative /></div>)}
+      <div class="plinth"></div>
+    </div>
+  </section>
+
+  <section class="shop" id="shop" aria-labelledby="shop-title">
+    <div class="shop-head">
+      <h2 id="shop-title">All products</h2>
+      <p class="results" aria-live="polite" data-results>{products.length} products</p>
+    </div>
+    <div class="cats" role="group" aria-label="Category">
+      <button type="button" data-cat="" aria-pressed="true">All</button>
+      {Object.entries(categories).map(([id, name]) => <button type="button" data-cat={id} aria-pressed="false">{name}</button>)}
+    </div>
+    <div class="shop-body">
+      <aside class="filters" aria-label="Filters">
+        <button class="filter-toggle btn btn-line" type="button" aria-expanded="false" aria-controls="filter-panel" data-filter-toggle>Filters<span data-filter-count></span></button>
+        <div class="panel" id="filter-panel" data-panel>
+          <label class="search"><span class="sr">Search products</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+            <input type="search" placeholder="Search products" data-search autocomplete="off" />
+          </label>
+          <fieldset><legend>Skin type</legend>{Object.entries(skins).map(([id, name]) => <label class="check"><input type="checkbox" name="skin" value={id} /><span>{name}</span></label>)}</fieldset>
+          <fieldset><legend>Concern</legend>{Object.entries(concerns).map(([id, name]) => <label class="check"><input type="checkbox" name="concern" value={id} /><span>{name}</span></label>)}</fieldset>
+          <button type="button" class="clear" data-clear>Clear filters</button>
+        </div>
+      </aside>
+      <div>
+        <div class="sortbar">
+          <label for="sort">Sort by</label>
+          <select id="sort" data-sort>
+            <option value="featured">Featured</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option><option value="name">Name</option>
+          </select>
+        </div>
+        <ul class="grid" data-grid>
+          {products.map((p, i) => (
+            <li class="card" data-cat={p.category} data-skin={p.skin.join(' ')} data-concern={p.concerns.join(' ')} data-price={from(p)} data-name={p.name} data-order={i} data-text={`${p.name} ${p.short} ${p.key.map((k) => k[0]).join(' ')}`.toLowerCase()}>
+              <a class="tile" href={`${shop}${p.id}/`} style={`--tint:${p.tint}`} tabindex="-1" aria-hidden="true"><Pack product={p} decorative /></a>
+              <div class="card-text">
+                <p class="kind">{categories[p.category]}</p>
+                <h3><a href={`${shop}${p.id}/`}>{p.name}</a></h3>
+                <p class="short">{p.short}</p>
+                <div class="card-row">
+                  <p class="price">{p.sizes.length > 1 ? 'From ' : ''}{money(from(p))}</p>
+                  <button class="add" type="button" data-quick-add={p.id} aria-label={`Add ${p.name}, ${p.sizes[0].label}, to bag`}>Add</button>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div class="none" hidden data-none>
+          <p>No products match these filters.</p>
+          <button type="button" class="btn btn-line" data-clear>Clear filters</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+<script>
+  import { startCatalog } from '../../skincare/catalog';
+  startCatalog();
+</script>
+<style>
+  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; gap: clamp(1.5rem, 4vw, 4rem); padding: clamp(2rem, 5vw, 4rem) clamp(1rem, 4vw, 3rem); max-width: 84rem; margin: 0 auto; }
+  h1 { font-size: clamp(2.6rem, 1.5rem + 4vw, 5rem); line-height: 1.02; letter-spacing: -0.025em; text-wrap: balance; }
+  .hero-copy p { margin-block: 1.25rem 2rem; max-width: 34ch; color: var(--soft); font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); text-wrap: pretty; }
+  .stage { position: relative; aspect-ratio: 1.1; max-height: 34rem; width: 100%; justify-self: center; }
+  .arch { position: absolute; inset: 4% 14% 14%; border-radius: 999px 999px 0 0; background: linear-gradient(#e4d4c2, #d9c3ad); }
+  .plinth { position: absolute; left: 4%; right: 4%; bottom: 6%; height: 9%; border-radius: 6px; background: linear-gradient(#cdb59d, #bba189); box-shadow: 0 18px 30px -18px #5a3a2a80; }
+  .pos { position: absolute; bottom: 14%; z-index: 1; }
+  .pos :global(svg) { display: block; width: 100%; height: auto; }
+  .pos-0 { left: 6%; width: 26%; } .pos-1 { left: 26%; width: 22%; bottom: 15%; } .pos-2 { left: 40%; width: 27%; } .pos-3 { left: 58%; width: 20%; } .pos-4 { left: 72%; width: 22%; }
+
+  .shop { max-width: 84rem; margin: 0 auto; padding: clamp(2rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem) 0; border-top: 1px solid var(--line); }
+  .shop-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+  h2 { font-size: clamp(2rem, 1.4rem + 2vw, 3rem); }
+  .results { color: var(--soft); font-variant-numeric: tabular-nums; }
+  .cats { display: flex; gap: 0.5rem; margin-block: 1.25rem 1.5rem; overflow-x: auto; scrollbar-width: none; }
+  .cats::-webkit-scrollbar { display: none; }
+  .cats button { flex: none; min-height: 2.75rem; padding: 0 1.15rem; border: 1px solid var(--line); border-radius: 99px; background: var(--paper); cursor: pointer; transition: background 0.2s, color 0.2s; }
+  .cats button:hover { border-color: var(--ink); }
+  .cats button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .shop-body { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 3rem); align-items: start; }
+  .filters { position: sticky; top: 5rem; }
+  .filter-toggle { display: none; }
+  .panel { display: grid; gap: 1.5rem; }
+  .search { display: flex; align-items: center; gap: 0.5rem; min-height: 2.9rem; padding: 0 0.9rem; border: 1px solid var(--line); border-radius: 99px; background: var(--paper); }
+  .search:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .search input { flex: 1; min-height: 2.75rem; border: 0; background: none; font-size: 1rem; outline: none; }
+  fieldset { border: 0; display: grid; gap: 0.1rem; }
+  legend { margin-bottom: 0.4rem; font-weight: 700; }
+  .check { display: flex; align-items: center; gap: 0.7rem; min-height: 2.5rem; cursor: pointer; }
+  .check input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--ink); }
+  .clear { justify-self: start; min-height: 2.75rem; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .sortbar { display: flex; align-items: center; justify-content: flex-end; gap: 0.6rem; margin-bottom: 1rem; }
+  .sortbar label { color: var(--soft); }
+  select { min-height: 2.75rem; padding: 0 2.25rem 0 1rem; border: 1px solid var(--line); border-radius: 99px; background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23221d19' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 0.9rem center; appearance: none; font-size: 1rem; cursor: pointer; }
+  .grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: clamp(1rem, 2vw, 1.75rem); }
+  .card { position: relative; display: flex; flex-direction: column; }
+  .card:has(h3 a:focus-visible) { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 1rem; }
+  .card[hidden] { display: none; }
+  .tile { display: grid; place-items: center; aspect-ratio: 4 / 5; border-radius: 1rem; background: var(--tint); overflow: hidden; }
+  .tile :global(svg) { width: 62%; height: auto; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .card:hover .tile :global(svg) { transform: translateY(-4%) rotate(-2deg); }
+  .card-text { display: flex; flex-direction: column; flex: 1; padding-top: 0.85rem; }
+  .kind { color: var(--soft); font-size: 0.8125rem; }
+  h3 { margin-top: 0.15rem; font-size: 1.375rem; line-height: 1.15; }
+  h3 a { text-decoration: none; }
+  /* The whole card opens the product; the Add button sits above that layer. */
+  h3 a::before { content: ''; position: absolute; inset: 0; }
+  h3 a:focus-visible { outline: none; }
+  h3 a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .short { margin-top: 0.35rem; color: var(--soft); font-size: 0.9375rem; text-wrap: pretty; }
+  .card-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: auto; padding-top: 0.85rem; }
+  .price { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .add { position: relative; z-index: 1; min-height: 2.75rem; padding: 0 1.15rem; border: 1px solid var(--ink); border-radius: 99px; background: none; font-weight: 600; cursor: pointer; transition: background 0.2s, color 0.2s; }
+  .add:hover { background: var(--ink); color: var(--paper); }
+  .none { display: grid; justify-items: start; gap: 1rem; padding: 3rem 0; color: var(--soft); font-size: 1.125rem; }
+
+  @media (max-width: 56rem) {
+    .hero { grid-template-columns: minmax(0, 1fr); padding-top: 1.5rem; }
+    .stage { order: -1; max-width: 30rem; aspect-ratio: 1.35; }
+    .shop-body { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .filters { position: static; display: flex; flex-direction: column; }
+    .filter-toggle { display: inline-flex; align-self: flex-start; min-height: 2.75rem; }
+    .filter-toggle span:not(:empty)::before { content: ' · '; white-space: pre; }
+    .panel { display: none; padding: 1.25rem 0 0.5rem; }
+    .panel.open { display: grid; }
+    fieldset { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    legend { grid-column: 1 / -1; }
+    .sortbar { width: max-content; margin: -2.75rem 0 1.25rem auto; }
+    .filters:has(.panel.open) + div .sortbar { margin-top: 1rem; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sortbar label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    h3 { font-size: 1.125rem; }
+    .short { display: none; }
+    .card-row { flex-wrap: wrap; }
+  }
+  @media (prefers-reduced-motion: reduce) { .tile :global(svg) { transition: none; } .card:hover .tile :global(svg) { transform: none; } }
+</style>
